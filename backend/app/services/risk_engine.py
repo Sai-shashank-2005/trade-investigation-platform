@@ -60,7 +60,9 @@ class RiskEngine:
                     code="RULE_EXTREME_NOTIONAL",
                     severity="HIGH",
                     weight=36.0,
-                    message=f"Extreme trade notional (${features.notional_value:,.2f} >= $1,000,000)",
+                    message=(
+                        f"Extreme trade notional (${features.notional_value:,.2f} >= $1,000,000)"
+                    ),
                 )
             )
         elif features.notional_value >= 250_000.0:
@@ -69,7 +71,9 @@ class RiskEngine:
                     code="RULE_ELEVATED_NOTIONAL",
                     severity="MEDIUM",
                     weight=18.0,
-                    message=f"Elevated trade notional (${features.notional_value:,.2f} >= $250,000)",
+                    message=(
+                        f"Elevated trade notional (${features.notional_value:,.2f} >= $250,000)"
+                    ),
                 )
             )
 
@@ -79,7 +83,9 @@ class RiskEngine:
                     code="RULE_PRICE_DEVIATION",
                     severity="HIGH",
                     weight=30.0,
-                    message=f"Off-market price deviation ({f['price_deviation_pct']:.2f}% from reference)",
+                    message=(
+                        f"Off-market price deviation ({f['price_deviation_pct']:.2f}% from ref)"
+                    ),
                 )
             )
 
@@ -109,7 +115,9 @@ class RiskEngine:
                     code="RULE_WASH_TRADE",
                     severity="CRITICAL",
                     weight=44.0,
-                    message=f"Potential wash/self-trade activity (ratio {f['self_trade_ratio']:.2f})",
+                    message=(
+                        f"Potential wash/self-trade activity (ratio {f['self_trade_ratio']:.2f})"
+                    ),
                 )
             )
 
@@ -119,7 +127,10 @@ class RiskEngine:
                     code="RULE_HIGH_RISK_COUNTERPARTY",
                     severity="HIGH",
                     weight=28.0,
-                    message=f"High-risk jurisdiction/counterparty ({features.jurisdiction}, risk {f['counterparty_risk']:.2f})",
+                    message=(
+                        f"High-risk jurisdiction/counterparty ({features.jurisdiction}, "
+                        f"risk {f['counterparty_risk']:.2f})"
+                    ),
                 )
             )
 
@@ -138,7 +149,7 @@ class RiskEngine:
         # Context calibration based on asset class liquidity profile
         context_multiplier = 1.0
         if features.asset_class == "CRYPTO" and not rules:
-            # Crypto carries higher natural volatility; slightly dampen pure ML noise when no rules fire
+            # Crypto has higher baseline volatility; dampen ML noise when no rules fire
             context_multiplier = 0.90
         elif features.jurisdiction in HIGH_RISK_JURISDICTIONS and len(rules) >= 2:
             context_multiplier = 1.10

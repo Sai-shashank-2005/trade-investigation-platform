@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 FEATURE_NAMES: tuple[str, ...] = (
@@ -50,8 +50,8 @@ def parse_timestamp_utc(value: datetime | str) -> datetime:
             raw = raw[:-1] + "+00:00"
         dt = datetime.fromisoformat(raw)
     if dt.tzinfo is None:
-        return dt.replace(tzinfo=timezone.utc)
-    return dt.astimezone(timezone.utc)
+        return dt.replace(tzinfo=UTC)
+    return dt.astimezone(UTC)
 
 
 def compute_off_hours_score(ts: datetime) -> tuple[float, bool]:

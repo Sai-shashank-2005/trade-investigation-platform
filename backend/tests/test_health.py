@@ -3,16 +3,16 @@
 from fastapi.testclient import TestClient
 
 from app.core.config import Settings
-from app.main import app
 
 
-def test_health_returns_ok() -> None:
-    client = TestClient(app)
-    resp = client.get("/health")
+def test_health_returns_ok(test_client: TestClient) -> None:
+    resp = test_client.get("/health")
     assert resp.status_code == 200
     body = resp.json()
     assert body["status"] == "ok"
-    assert body["service"] == "Trade Sentinel AI"
+    assert body["database"] == "ok"
+    assert body["model_loaded"] is True
+    assert body["model_version"] == "iforest-v1.0.0"
 
 
 def test_cors_origins_parsing() -> None:

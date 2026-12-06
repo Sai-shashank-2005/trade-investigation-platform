@@ -61,8 +61,7 @@ class ModelPredictor:
         ml_score = float(np.clip((raw_anomaly - self.cal_low) / span * 100.0, 0.0, 100.0))
 
         zscores = {
-            name: round(float(x_scaled[0, idx]), 3)
-            for idx, name in enumerate(self.feature_names)
+            name: round(float(x_scaled[0, idx]), 3) for idx, name in enumerate(self.feature_names)
         }
         return MLPrediction(
             raw_anomaly=round(raw_anomaly, 6),

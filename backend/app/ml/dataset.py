@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import numpy as np
@@ -82,7 +82,9 @@ def _generate_normal_trade(rng: np.random.Generator, idx: int, base_dt: datetime
     }
 
 
-def _generate_anomalous_trade(rng: np.random.Generator, idx: int, base_dt: datetime) -> dict[str, Any]:
+def _generate_anomalous_trade(
+    rng: np.random.Generator, idx: int, base_dt: datetime
+) -> dict[str, Any]:
     base = _generate_normal_trade(rng, idx, base_dt)
     scenario = str(
         rng.choice(
@@ -100,11 +102,15 @@ def _generate_anomalous_trade(rng: np.random.Generator, idx: int, base_dt: datet
     elif scenario == "spoofing_burst":
         base["order_to_trade_ratio"] = round(float(rng.uniform(10.0, 35.0)), 2)
         base["velocity_1h"] = int(rng.integers(13, 45))
-        base["price"] = round(ref_price * (1.0 + float(rng.choice([-1, 1])) * float(rng.uniform(0.03, 0.08))), 4)
+        base["price"] = round(
+            ref_price * (1.0 + float(rng.choice([-1, 1])) * float(rng.uniform(0.03, 0.08))), 4
+        )
     elif scenario == "fat_finger_block":
         target_notional = float(rng.uniform(450_000.0, 3_500_000.0))
         sign = 1.0 if rng.random() > 0.5 else -1.0
-        base["price"] = round(max(0.01, ref_price * (1.0 + sign * float(rng.uniform(0.045, 0.16)))), 4)
+        base["price"] = round(
+            max(0.01, ref_price * (1.0 + sign * float(rng.uniform(0.045, 0.16)))), 4
+        )
         base["quantity"] = round(target_notional / base["price"], 4)
     else:  # offshore_offhours
         hour = int(rng.choice([1, 2, 3, 23]))
@@ -127,7 +133,7 @@ def build_disjoint_dataset(
 ) -> DatasetSplits:
     """Create stratified, non-overlapping train (60%), val (20%), and test (20%) splits."""
     rng = np.random.default_rng(seed)
-    base_dt = datetime(2026, 1, 1, 0, 0, tzinfo=timezone.utc)
+    base_dt = datetime(2026, 1, 1, 0, 0, tzinfo=UTC)
 
     n_anom = max(30, int(round(total_samples * anomaly_rate)))
     n_norm = total_samples - n_anom
@@ -138,7 +144,9 @@ def build_disjoint_dataset(
     rng.shuffle(normals)
     rng.shuffle(anomalies)
 
-    def _split(items: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+    def _split(
+        items: list[dict[str, Any]],
+    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
         n = len(items)
         t_end = int(0.6 * n)
         v_end = int(0.8 * n)

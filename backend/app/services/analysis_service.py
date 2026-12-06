@@ -1,0 +1,281 @@
+"""Unified trade analysis, live ingestion, and CSV batch ingestion service."""
+
+from __future__ import annotations
+
+import csv
+import io
+from typing import Any
+
+from pydantic import ValidationError
+from sqlalchemy import desc, func, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.core.config import get_settings
+from app.ml.features import extract_trade_features, parse_timestamp_utc
+from app.ml.predictor import ModelPredictor
+from app.models.transaction import Transaction
+from app.models.user import User
+from app.schemas.trade import BatchRowError, LiveTradeRequest
+from app.services.audit_service import record_audit_event
+from app.services.risk_engine import RiskEngine
+
+REQUIRED_CSV_COLUMNS = {
+    "external_trade_id",
+    "account_id",
+    "symbol",
+    "side",
+    "quantity",
+    "price",
+    "trade_timestamp",
+}
+
+
+class DuplicateTradeError(Exception):
+    """Raised when an external_trade_id already exists."""
+
+
+class PayloadTooLargeError(Exception):
+    """Raised when an uploaded CSV exceeds configured limits."""
+
+
+class InvalidCsvError(Exception):
+    """Raised when CSV headers or encoding are invalid."""
+
+
+class AnalysisService:
+    """Unified ingestion and scoring service for live trades and CSV uploads."""
+
+    def __init__(self, predictor: ModelPredictor, risk_engine: RiskEngine | None = None) -> None:
+        self.predictor = predictor
+        self.risk_engine = risk_engine or RiskEngine()
+
+    def _score_and_build_model(
+        self,
+        payload: LiveTradeRequest,
+        source: str,
+        actor: User | None,
+    ) -> Transaction:
+        trade_dict = payload.model_dump()
+        features = extract_trade_features(trade_dict)
+        ml_pred = self.predictor.predict_one(features)
+        risk = self.risk_engine.evaluate(features, ml_pred)
+
+        ref_price = (
+            payload.reference_price if payload.reference_price is not None else payload.price
+        )
+        return Transaction(
+            external_trade_id=payload.external_trade_id,
+            account_id=payload.account_id,
+            symbol=payload.symbol.upper(),
+            asset_class=features.asset_class,
+            side=features.side,
+            quantity=payload.quantity,
+            price=payload.price,
+            reference_price=ref_price,
+            notional_value=features.notional_value,
+            counterparty=payload.counterparty,
+            jurisdiction=features.jurisdiction,
+            trade_timestamp=parse_timestamp_utc(payload.trade_timestamp),
+            velocity_1h=payload.velocity_1h,
+            order_to_trade_ratio=payload.order_to_trade_ratio,
+            counterparty_risk=payload.counterparty_risk,
+            self_trade_ratio=payload.self_trade_ratio,
+            ml_score=risk.ml_score,
+            rule_score=risk.rule_score,
+            hybrid_score=risk.hybrid_score,
+            risk_level=risk.risk_level,
+            is_anomaly=risk.is_anomaly,
+            model_version=risk.model_version,
+            explanations_json=risk.explanations,
+            features_json=features.by_name,
+            source=source,
+            ingested_by_id=actor.id if actor else None,
+        )
+
+    def ingest_live_trade(
+        self,
+        db: Session,
+        payload: LiveTradeRequest,
+        actor: User | None = None,
+    ) -> Transaction:
+        """Analyze and persist a single live trade transaction."""
+        txn = self._score_and_build_model(payload, source="live", actor=actor)
+        db.add(txn)
+        try:
+            db.flush()
+        except IntegrityError as exc:
+            db.rollback()
+            raise DuplicateTradeError(
+                f"Trade '{payload.external_trade_id}' already exists"
+            ) from exc
+
+        record_audit_event(
+            db,
+            actor,
+            "LIVE_TRADE_INGESTED",
+            "transaction",
+            str(txn.id),
+            {
+                "external_trade_id": txn.external_trade_id,
+                "hybrid_score": txn.hybrid_score,
+                "risk_level": txn.risk_level,
+            },
+        )
+        db.commit()
+        db.refresh(txn)
+        return txn
+
+    def ingest_csv_batch(
+        self,
+        db: Session,
+        raw_bytes: bytes,
+        filename: str,
+        actor: User | None = None,
+    ) -> dict[str, Any]:
+        """Parse, validate, independently score, and persist a CSV batch of trades."""
+        settings = get_settings()
+        if len(raw_bytes) > settings.max_csv_upload_bytes:
+            raise PayloadTooLargeError(
+                f"CSV exceeds maximum size of {settings.max_csv_upload_bytes} bytes"
+            )
+        if not raw_bytes.strip():
+            raise InvalidCsvError("Uploaded CSV file is empty")
+
+        try:
+            text = raw_bytes.decode("utf-8-sig")
+        except UnicodeDecodeError as exc:
+            raise InvalidCsvError("CSV must be valid UTF-8 text") from exc
+
+        reader = csv.DictReader(io.StringIO(text))
+        if not reader.fieldnames:
+            raise InvalidCsvError("CSV header row is missing")
+
+        normalized_headers = {h.strip() for h in reader.fieldnames if h}
+        missing = REQUIRED_CSV_COLUMNS - normalized_headers
+        if missing:
+            raise InvalidCsvError(f"CSV missing required columns: {', '.join(sorted(missing))}")
+
+        rows = list(reader)
+        if len(rows) > settings.max_csv_rows:
+            raise PayloadTooLargeError(f"CSV exceeds maximum row limit of {settings.max_csv_rows}")
+
+        inserted: list[Transaction] = []
+        errors: list[BatchRowError] = []
+        skipped_duplicates = 0
+
+        for idx, raw_row in enumerate(rows, start=2):
+            cleaned: dict[str, Any] = {
+                str(k).strip(): (v.strip() if isinstance(v, str) else v)
+                for k, v in raw_row.items()
+                if k is not None and str(k).strip()
+            }
+            # Drop empty optional fields so Pydantic defaults apply cleanly
+            for opt_key in (
+                "reference_price",
+                "asset_volatility",
+                "asset_class",
+                "counterparty",
+                "jurisdiction",
+                "velocity_1h",
+                "order_to_trade_ratio",
+                "counterparty_risk",
+                "self_trade_ratio",
+            ):
+                if cleaned.get(opt_key) == "":
+                    cleaned.pop(opt_key, None)
+
+            ext_id = cleaned.get("external_trade_id")
+            try:
+                payload = LiveTradeRequest.model_validate(cleaned)
+            except ValidationError as exc:
+                msg = "; ".join(err.get("msg", "Invalid field") for err in exc.errors())
+                errors.append(BatchRowError(row_number=idx, external_trade_id=ext_id, reason=msg))
+                continue
+
+            txn = self._score_and_build_model(payload, source="csv", actor=actor)
+            try:
+                with db.begin_nested():
+                    db.add(txn)
+                    db.flush()
+                inserted.append(txn)
+            except IntegrityError:
+                skipped_duplicates += 1
+                errors.append(
+                    BatchRowError(
+                        row_number=idx,
+                        external_trade_id=payload.external_trade_id,
+                        reason="Duplicate external_trade_id skipped",
+                    )
+                )
+
+        record_audit_event(
+            db,
+            actor,
+            "CSV_BATCH_UPLOADED",
+            "batch",
+            filename,
+            {
+                "total_rows": len(rows),
+                "inserted_count": len(inserted),
+                "skipped_duplicates": skipped_duplicates,
+                "failed_count": len(errors) - skipped_duplicates,
+            },
+        )
+        db.commit()
+        for txn in inserted:
+            db.refresh(txn)
+
+        return {
+            "filename": filename,
+            "total_rows": len(rows),
+            "inserted_count": len(inserted),
+            "skipped_duplicates": skipped_duplicates,
+            "failed_count": len(errors) - skipped_duplicates,
+            "anomaly_count": sum(1 for t in inserted if t.is_anomaly),
+            "errors": errors,
+            "results": inserted,
+        }
+
+
+def query_transactions(
+    db: Session,
+    risk_level: str | None = None,
+    is_anomaly: bool | None = None,
+    source: str | None = None,
+    symbol: str | None = None,
+    search: str | None = None,
+    limit: int = 50,
+    offset: int = 0,
+) -> tuple[int, list[Transaction]]:
+    """Filter and paginate analyzed transactions."""
+    filters = []
+    if risk_level:
+        filters.append(Transaction.risk_level == risk_level.upper())
+    if is_anomaly is not None:
+        filters.append(Transaction.is_anomaly == is_anomaly)
+    if source:
+        filters.append(Transaction.source == source.lower())
+    if symbol:
+        filters.append(Transaction.symbol == symbol.upper())
+    if search:
+        pattern = f"%{search.strip()}%"
+        filters.append(
+            Transaction.external_trade_id.ilike(pattern)
+            | Transaction.account_id.ilike(pattern)
+            | Transaction.symbol.ilike(pattern)
+            | Transaction.counterparty.ilike(pattern)
+        )
+
+    count_stmt = select(func.count(Transaction.id)).where(*filters)
+    total = int(db.scalar(count_stmt) or 0)
+
+    list_stmt = (
+        select(Transaction)
+        .where(*filters)
+        .order_by(desc(Transaction.created_at), desc(Transaction.id))
+        .offset(offset)
+        .limit(limit)
+    )
+    items = list(db.scalars(list_stmt).all())
+    return total, items
