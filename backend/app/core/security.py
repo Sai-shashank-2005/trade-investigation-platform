@@ -72,7 +72,10 @@ def decode_access_token(token: str) -> dict[str, Any]:
 def sanitize_csv_cell(value: Any) -> str:
     """Neutralize spreadsheet formula injection payloads on CSV export."""
     text = "" if value is None else str(value)
-    stripped = text.lstrip(" ")
-    if stripped and stripped[0] in ("=", "+", "-", "@", "\t", "\r"):
+    stripped_spaces = text.lstrip(" ")
+    stripped_ws = text.lstrip(" \t\r\n\v\f")
+    if (
+        stripped_spaces and stripped_spaces[0] in ("=", "+", "-", "@", "\t", "\r", "\n", "\v", "\f")
+    ) or (stripped_ws and stripped_ws[0] in ("=", "+", "-", "@")):
         return "'" + text
     return text

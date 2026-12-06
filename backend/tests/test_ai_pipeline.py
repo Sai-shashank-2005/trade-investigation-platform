@@ -81,3 +81,12 @@ def test_persisted_model_scores_independently_and_deterministically() -> None:
     assert any(r["code"] == "RULE_WASH_TRADE" for r in risk_susp.explanations["triggered_rules"])
     assert len(risk_susp.explanations["top_reasons"]) >= 3
     assert len(risk_susp.explanations["feature_contributions"]) == 4
+
+
+def test_predict_batch_independent_matches_predict_one() -> None:
+    predictor = ModelPredictor(ARTIFACTS_DIR)
+    splits = build_disjoint_dataset(total_samples=100, anomaly_rate=0.1, seed=9)
+    feats = [extract_trade_features(rec) for rec in splits.test]
+    singles = [predictor.predict_one(f) for f in feats]
+    batched = predictor.predict_batch_independent(feats)
+    assert singles == batched

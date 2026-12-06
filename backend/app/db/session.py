@@ -15,12 +15,19 @@ def build_engine(database_url: str | None = None) -> Engine:
     """Create a SQLAlchemy engine configured for safe SQLite WAL concurrency."""
     url = database_url or get_settings().database_url
     is_sqlite = url.startswith("sqlite")
+    is_memory = ":memory:" in url
     connect_args: dict[str, Any] = {"check_same_thread": False, "timeout": 30} if is_sqlite else {}
+    pool_kwargs: dict[str, Any] = (
+        {"pool_size": 30, "max_overflow": 45, "pool_timeout": 30}
+        if (is_sqlite and not is_memory)
+        else {}
+    )
     engine = create_engine(
         url,
         connect_args=connect_args,
         pool_pre_ping=True,
         future=True,
+        **pool_kwargs,
     )
 
     if is_sqlite:
@@ -31,7 +38,7 @@ def build_engine(database_url: str | None = None) -> Engine:
             cursor.execute("PRAGMA journal_mode=WAL;")
             cursor.execute("PRAGMA synchronous=NORMAL;")
             cursor.execute("PRAGMA foreign_keys=ON;")
-            cursor.execute("PRAGMA busy_timeout=5000;")
+            cursor.execute("PRAGMA busy_timeout=15000;")
             cursor.close()
 
     return engine

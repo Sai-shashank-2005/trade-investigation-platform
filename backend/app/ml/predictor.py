@@ -1,4 +1,4 @@
-"""Stateless, single-record online ML anomaly predictor."""
+"""Stateless, single-record and vectorized batch-independent ML anomaly predictor."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from app.ml.features import FEATURE_NAMES, TradeFeatures
 
 @dataclass(frozen=True)
 class MLPrediction:
-    """Result of independent single-trade ML anomaly inference."""
+    """Result of independent per-trade ML anomaly inference."""
 
     raw_anomaly: float
     ml_score: float  # Calibrated to [0.0, 100.0] using training-derived bounds
@@ -51,17 +51,11 @@ class ModelPredictor:
             json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
         )
 
-    def predict_one(self, features: TradeFeatures) -> MLPrediction:
-        """Score one trade independently without fitting or batch percentile logic."""
-        x = np.asarray([features.vector], dtype=np.float64)
-        x_scaled = self.scaler.transform(x)
-        raw_anomaly = -float(self.model.decision_function(x_scaled)[0])
-
+    def _build_prediction(self, raw_anomaly: float, scaled_row: np.ndarray) -> MLPrediction:
         span = max(self.cal_high - self.cal_low, 1e-6)
         ml_score = float(np.clip((raw_anomaly - self.cal_low) / span * 100.0, 0.0, 100.0))
-
         zscores = {
-            name: round(float(x_scaled[0, idx]), 3) for idx, name in enumerate(self.feature_names)
+            name: round(float(scaled_row[idx]), 3) for idx, name in enumerate(self.feature_names)
         }
         return MLPrediction(
             raw_anomaly=round(raw_anomaly, 6),
@@ -70,3 +64,22 @@ class ModelPredictor:
             feature_zscores=zscores,
             model_version=self.model_version,
         )
+
+    def predict_one(self, features: TradeFeatures) -> MLPrediction:
+        """Score one trade independently without fitting or batch percentile logic."""
+        x = np.asarray([features.vector], dtype=np.float64)
+        x_scaled = self.scaler.transform(x)
+        raw_anomaly = -float(self.model.decision_function(x_scaled)[0])
+        return self._build_prediction(raw_anomaly, x_scaled[0])
+
+    def predict_batch_independent(self, features_list: list[TradeFeatures]) -> list[MLPrediction]:
+        """Score a list of trades in one vectorized pass with zero cross-row dependence."""
+        if not features_list:
+            return []
+        x = np.asarray([f.vector for f in features_list], dtype=np.float64)
+        x_scaled = self.scaler.transform(x)
+        raw_anomalies = -self.model.decision_function(x_scaled)
+        return [
+            self._build_prediction(float(raw_anomalies[i]), x_scaled[i])
+            for i in range(len(features_list))
+        ]

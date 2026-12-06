@@ -36,11 +36,11 @@ def test_concurrent_live_trade_ingestion(test_client: TestClient) -> None:
         )
         return resp.status_code
 
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        statuses = list(pool.map(submit, range(16)))
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        statuses = list(pool.map(submit, range(32)))
 
     assert all(code == 201 for code in statuses), statuses
 
     list_resp = test_client.get("/api/v1/transactions", headers=hdr)
     assert list_resp.status_code == 200
-    assert list_resp.json()["total"] == 16
+    assert list_resp.json()["total"] == 32

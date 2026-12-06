@@ -58,6 +58,8 @@ def test_csv_formula_injection_neutralization() -> None:
     assert sanitize_csv_cell("+SUM(A1:A2)") == "'+SUM(A1:A2)"
     assert sanitize_csv_cell("-2+3") == "'-2+3"
     assert sanitize_csv_cell("@SUM(1,2)") == "'@SUM(1,2)"
+    assert sanitize_csv_cell("\n=CMD|'/C calc'!A0") == "'\n=CMD|'/C calc'!A0"
+    assert sanitize_csv_cell(" \n=1+1") == "' \n=1+1"
     assert sanitize_csv_cell("AAPL") == "AAPL"
 
 

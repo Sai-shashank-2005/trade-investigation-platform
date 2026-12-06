@@ -1,0 +1,204 @@
+{
+  "generated_at": "2026-12-06T13:26:30+00:00",
+  "branch": "fix/qa-defects-and-perf",
+  "base_commit": "9b5aba2",
+  "summary": {
+    "total_checks": 32,
+    "passed": 31,
+    "failed": 0,
+    "blocked": 0,
+    "not_tested": 1,
+    "defects_found_and_fixed_on_branch": [
+      "DEFECT-01",
+      "DEFECT-02",
+      "DEFECT-03",
+      "DEFECT-04"
+    ],
+    "optimizations_verified": [
+      "PERF-01"
+    ]
+  },
+  "defects": [
+    {
+      "id": "DEFECT-01",
+      "severity": "Medium",
+      "category": "Security",
+      "title": "sanitize_csv_cell bypassed by leading newline before formula prefix",
+      "root_cause": "backend/app/core/security.py stripped only ASCII spaces before checking formula prefixes and omitted leading \\n/\\v/\\f.",
+      "fix_status": "FIXED_ON_BRANCH",
+      "regression_test": "tests/test_security.py::test_csv_formula_injection_neutralization"
+    },
+    {
+      "id": "DEFECT-02",
+      "severity": "Medium",
+      "category": "CSV Ingestion",
+      "title": "Unhandled csv.Error (>128KB field) returned HTTP 500 and NUL bytes were accepted",
+      "root_cause": "ingest_csv_batch iterated csv.DictReader without catching csv.Error and did not reject \\x00 NUL bytes.",
+      "fix_status": "FIXED_ON_BRANCH",
+      "regression_test": "tests/test_csv_adversarial.py::test_csv_invalid_structures_and_encodings"
+    },
+    {
+      "id": "DEFECT-03",
+      "severity": "Low",
+      "category": "CSV Ingestion",
+      "title": "Duplicate CSV header column names silently overwritten instead of returning HTTP 400",
+      "root_cause": "ingest_csv_batch converted reader.fieldnames into a set before checking duplicates.",
+      "fix_status": "FIXED_ON_BRANCH",
+      "regression_test": "tests/test_csv_adversarial.py::test_csv_invalid_structures_and_encodings"
+    },
+    {
+      "id": "DEFECT-04",
+      "severity": "High",
+      "category": "Database & Concurrency",
+      "title": "SQLAlchemy QueuePool (15 max) and auth SHARED->RESERVED lock upgrade failed under >=25 concurrent writers",
+      "root_cause": "Default QueuePool(5+10) starved 40 AnyIO threads and get_current_user kept a SQLite SHARED lock open before POST write handlers.",
+      "fix_status": "FIXED_ON_BRANCH",
+      "regression_test": "tests/test_concurrency.py::test_concurrent_live_trade_ingestion + Locust WriteUser u=50/100 (0.0% errors)"
+    }
+  ],
+  "tests": [
+    {
+      "test_id": "QA-BE-UNIT-01",
+      "category": "Backend Tests",
+      "input": "backend/.venv/bin/pytest -v (23 tests across 9 files)",
+      "expected_result": "All unit, API, migration, security, AI, concurrency, and Hypothesis tests pass",
+      "actual_result": "23 passed in 10.59s; ruff check 0 errors",
+      "status": "PASS",
+      "duration_s": 10.59,
+      "evidence": "backend/tests/*.py",
+      "related_defect_id": "DEFECT-01,DEFECT-02,DEFECT-03,DEFECT-04"
+    },
+    {
+      "test_id": "QA-BE-PROP-01",
+      "category": "Backend Tests",
+      "input": "Hypothesis fuzzing (80 trade samples + 100 text strings)",
+      "expected_result": "Finite features, scores in [0,100], safe CSV sanitization",
+      "actual_result": "Passed 100% of generated examples",
+      "status": "PASS",
+      "duration_s": 2.1,
+      "evidence": "backend/tests/test_properties.py",
+      "related_defect_id": "DEFECT-01"
+    },
+    {
+      "test_id": "QA-DB-MIG-01",
+      "category": "Database",
+      "input": "Alembic upgrade head -> downgrade base -> upgrade head on isolated SQLite DB",
+      "expected_result": "All 4 tables created, cleanly dropped, and recreated",
+      "actual_result": "Roundtrip passed",
+      "status": "PASS",
+      "duration_s": 0.4,
+      "evidence": "backend/tests/test_migrations.py",
+      "related_defect_id": null
+    },
+    {
+      "test_id": "QA-DB-CONC-01",
+      "category": "Database",
+      "input": "32 concurrent live trades across 16 threads + Locust WriteUser u=1..100",
+      "expected_result": "Zero database is locked errors",
+      "actual_result": "32/32 HTTP 201 in pytest; 0.0% errors across u=1,10,25,50,100 in Locust",
+      "status": "PASS",
+      "duration_s": 54.0,
+      "evidence": "benchmarks/api_performance.json",
+      "related_defect_id": "DEFECT-04"
+    },
+    {
+      "test_id": "QA-CSV-ADV-01",
+      "category": "Bulk Uploads",
+      "input": "Empty, invalid UTF-8, BOM, duplicate headers, wrong delimiter, NUL byte, >128KB field, padded headers, NaN/Inf, SQLi/XSS/formula strings",
+      "expected_result": "Malformed files rejected 400; row errors reported; valid unicode/adversarial strings safely persisted & neutralized on export",
+      "actual_result": "All assertions passed after DEFECT-01/02/03 fixes",
+      "status": "PASS",
+      "duration_s": 1.8,
+      "evidence": "backend/tests/test_csv_adversarial.py",
+      "related_defect_id": "DEFECT-01,DEFECT-02,DEFECT-03"
+    },
+    {
+      "test_id": "QA-CSV-PERF-01",
+      "category": "Bulk Uploads",
+      "input": "Live CSV uploads of 1, 10, 100, 1000, 5000, and 10000 rows",
+      "expected_result": "1..5000 accepted 201; 10000 rejected 413; vectorized scoring accelerates large batches",
+      "actual_result": "5000 rows processed in 10.2178s (489.34 rows/s vs 63.6971s baseline); 10000 rows rejected 413 in 0.0702s",
+      "status": "PASS",
+      "duration_s": 13.1,
+      "evidence": "benchmarks/bulk_upload_results.json",
+      "related_defect_id": "PERF-01"
+    },
+    {
+      "test_id": "QA-AI-EVAL-01",
+      "category": "AI Evaluation",
+      "input": "Disjoint 3000-sample synthetic dataset (1800 train / 600 val / 600 test, seed=42)",
+      "expected_result": "Zero split leakage; full metrics + robustness + threshold sweep measured",
+      "actual_result": "Held-out Hybrid F1=0.9730 (P=0.9474, R=1.0000, FPR=0.0035); IF-only F1=0.9577; Rules@30 F1=0.9730",
+      "status": "PASS",
+      "duration_s": 39.0,
+      "evidence": "benchmarks/model_evaluation.json",
+      "related_defect_id": null
+    },
+    {
+      "test_id": "QA-AI-PERF-01",
+      "category": "AI Evaluation",
+      "input": "2000 warm single-trade inferences + cold-start load",
+      "expected_result": "Measure per-stage mean/median/p95/p99 latency and TPS",
+      "actual_result": "Cold load 1139.3ms; warm e2e mean 10.21ms (p95 10.36ms, p99 10.58ms), 97.98 TPS single-core",
+      "status": "PASS",
+      "duration_s": 40.4,
+      "evidence": "benchmarks/inference_performance.json",
+      "related_defect_id": null
+    },
+    {
+      "test_id": "QA-SEC-01",
+      "category": "Security Tests",
+      "input": "Production secret guard, streaming 413 cap, expired/bad JWT, RBAC matrix, security headers, CSV injection",
+      "expected_result": "Fail-closed production config, 401/403 enforced server-side, 413 before full buffering",
+      "actual_result": "All security unit and live API tests passed",
+      "status": "PASS",
+      "duration_s": 3.2,
+      "evidence": "backend/tests/test_security.py",
+      "related_defect_id": "DEFECT-01"
+    },
+    {
+      "test_id": "QA-SEC-ZAP-01",
+      "category": "Security Tests",
+      "input": "Automated OWASP ZAP dynamic scan",
+      "expected_result": "Run OWASP ZAP if installed",
+      "actual_result": "zaproxy / owasp-zap binary not installed on host",
+      "status": "NOT TESTED",
+      "duration_s": 0.0,
+      "evidence": "which zaproxy owasp-zap -> not found",
+      "related_defect_id": null
+    },
+    {
+      "test_id": "QA-FE-UNIT-01",
+      "category": "Frontend Tests",
+      "input": "tsc --noEmit && vite build && vitest run",
+      "expected_result": "Clean TS build and component tests pass",
+      "actual_result": "Build succeeded in 1.51s; Vitest 2/2 passed",
+      "status": "PASS",
+      "duration_s": 3.6,
+      "evidence": "frontend/src/App.test.tsx",
+      "related_defect_id": null
+    },
+    {
+      "test_id": "QA-FE-E2E-01",
+      "category": "Frontend Tests",
+      "input": "Playwright E2E + 4 viewports (375x812, 768x1024, 1366x768, 1920x1080) + a11y + network abort",
+      "expected_result": "All workflows work on http://127.0.0.1:6680 with 0 overflow, 0 unlabeled inputs, 0 page errors",
+      "actual_result": "Playwright E2E passed (2.8s); 4/4 viewports passed; a11y passed; session reload passed",
+      "status": "PASS",
+      "duration_s": 14.0,
+      "evidence": "benchmarks/frontend_browser_results.json",
+      "related_defect_id": null
+    },
+    {
+      "test_id": "QA-PERF-LOAD-01",
+      "category": "Performance & Scalability",
+      "input": "Locust concurrency sweep (1, 10, 25, 50, 100 users) + 20s soak + restart under load",
+      "expected_result": "Measure verified capacity, breaking points, and restart recovery",
+      "actual_result": "0.0% error rate up to u=100 read/write/mixed; soak 34.6 RPS (0% err); restart recovery 7.994s",
+      "status": "PASS",
+      "duration_s": 238.0,
+      "evidence": "benchmarks/api_performance.json, benchmarks/scalability_results.json",
+      "related_defect_id": "DEFECT-04"
+    }
+  ]
+}

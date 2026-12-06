@@ -12,8 +12,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.ml.features import extract_trade_features, parse_timestamp_utc
-from app.ml.predictor import ModelPredictor
+from app.ml.features import TradeFeatures, extract_trade_features, parse_timestamp_utc
+from app.ml.predictor import MLPrediction, ModelPredictor
 from app.models.transaction import Transaction
 from app.models.user import User
 from app.schemas.trade import BatchRowError, LiveTradeRequest
@@ -63,17 +63,15 @@ class AnalysisService:
         self.predictor = predictor
         self.risk_engine = risk_engine or RiskEngine()
 
-    def _score_and_build_model(
+    def _build_transaction_model(
         self,
         payload: LiveTradeRequest,
+        features: TradeFeatures,
+        ml_pred: MLPrediction,
         source: str,
         actor: User | None,
     ) -> Transaction:
-        trade_dict = payload.model_dump()
-        features = extract_trade_features(trade_dict)
-        ml_pred = self.predictor.predict_one(features)
         risk = self.risk_engine.evaluate(features, ml_pred)
-
         ref_price = (
             payload.reference_price if payload.reference_price is not None else payload.price
         )
@@ -113,7 +111,9 @@ class AnalysisService:
         actor: User | None = None,
     ) -> Transaction:
         """Analyze and persist a single live trade transaction."""
-        txn = self._score_and_build_model(payload, source="live", actor=actor)
+        features = extract_trade_features(payload.model_dump())
+        ml_pred = self.predictor.predict_one(features)
+        txn = self._build_transaction_model(payload, features, ml_pred, source="live", actor=actor)
         db.add(txn)
         try:
             db.flush()
@@ -160,28 +160,44 @@ class AnalysisService:
         except UnicodeDecodeError as exc:
             raise InvalidCsvError("CSV must be valid UTF-8 text") from exc
 
-        reader = csv.DictReader(io.StringIO(text))
-        if not reader.fieldnames:
-            raise InvalidCsvError("CSV header row is missing")
+        if "\x00" in text:
+            raise InvalidCsvError("CSV contains invalid NUL bytes")
 
-        if any(h is None or not h.strip() for h in reader.fieldnames):
-            raise InvalidCsvError("CSV header contains an empty column name")
+        try:
+            reader = csv.DictReader(io.StringIO(text))
+            if not reader.fieldnames:
+                raise InvalidCsvError("CSV header row is missing")
 
-        normalized_headers = {h.strip() for h in reader.fieldnames}
-        missing = REQUIRED_CSV_COLUMNS - normalized_headers
-        if missing:
-            raise InvalidCsvError(f"CSV missing required columns: {', '.join(sorted(missing))}")
-        unknown = normalized_headers - ALLOWED_CSV_COLUMNS
-        if unknown:
-            raise InvalidCsvError(f"CSV contains unsupported columns: {', '.join(sorted(unknown))}")
+            if any(h is None or not h.strip() for h in reader.fieldnames):
+                raise InvalidCsvError("CSV header contains an empty column name")
 
-        rows = list(reader)
-        if len(rows) > settings.max_csv_rows:
-            raise PayloadTooLargeError(f"CSV exceeds maximum row limit of {settings.max_csv_rows}")
+            header_list = [h.strip() for h in reader.fieldnames]
+            if len(header_list) != len(set(header_list)):
+                raise InvalidCsvError("CSV header contains duplicate column names")
+            reader.fieldnames = header_list
 
-        inserted: list[Transaction] = []
+            normalized_headers = set(header_list)
+            missing = REQUIRED_CSV_COLUMNS - normalized_headers
+            if missing:
+                raise InvalidCsvError(f"CSV missing required columns: {', '.join(sorted(missing))}")
+            unknown = normalized_headers - ALLOWED_CSV_COLUMNS
+            if unknown:
+                raise InvalidCsvError(
+                    f"CSV contains unsupported columns: {', '.join(sorted(unknown))}"
+                )
+
+            rows: list[dict[Any, Any]] = []
+            for raw_row in reader:
+                if len(rows) >= settings.max_csv_rows:
+                    raise PayloadTooLargeError(
+                        f"CSV exceeds maximum row limit of {settings.max_csv_rows}"
+                    )
+                rows.append(raw_row)
+        except csv.Error as exc:
+            raise InvalidCsvError(f"Malformed CSV syntax: {exc}") from exc
+
+        validated_items: list[tuple[int, LiveTradeRequest, TradeFeatures]] = []
         errors: list[BatchRowError] = []
-        skipped_duplicates = 0
 
         for idx, raw_row in enumerate(rows, start=2):
             if None in raw_row and raw_row[None]:
@@ -200,7 +216,6 @@ class AnalysisService:
                 for k, v in raw_row.items()
                 if k is not None and str(k).strip()
             }
-            # Drop empty optional fields so Pydantic defaults apply cleanly
             for opt_key in (
                 "notional_value",
                 "reference_price",
@@ -219,12 +234,29 @@ class AnalysisService:
             ext_id = cleaned.get("external_trade_id")
             try:
                 payload = LiveTradeRequest.model_validate(cleaned)
-            except ValidationError as exc:
-                msg = "; ".join(err.get("msg", "Invalid field") for err in exc.errors())
+                features = extract_trade_features(payload.model_dump())
+            except (ValidationError, ValueError) as exc:
+                msg = (
+                    "; ".join(err.get("msg", "Invalid field") for err in exc.errors())
+                    if isinstance(exc, ValidationError)
+                    else str(exc)
+                )
                 errors.append(BatchRowError(row_number=idx, external_trade_id=ext_id, reason=msg))
                 continue
 
-            txn = self._score_and_build_model(payload, source="csv", actor=actor)
+            validated_items.append((idx, payload, features))
+
+        predictions = self.predictor.predict_batch_independent(
+            [item[2] for item in validated_items]
+        )
+
+        inserted: list[Transaction] = []
+        skipped_duplicates = 0
+
+        for (idx, payload, features), ml_pred in zip(validated_items, predictions, strict=True):
+            txn = self._build_transaction_model(
+                payload, features, ml_pred, source="csv", actor=actor
+            )
             try:
                 with db.begin_nested():
                     db.add(txn)

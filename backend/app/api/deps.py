@@ -41,14 +41,18 @@ def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         ) from exc
 
-    user = db.get(User, user_id)
-    if user is None or not user.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="User account inactive or missing",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-    return user
+    # Read the authenticated user in a short-lived session so the request session
+    # does not hold an open SQLite SHARED snapshot before write handlers begin.
+    with Session(bind=db.get_bind(), expire_on_commit=False) as auth_db:
+        user = auth_db.get(User, user_id)
+        if user is None or not user.is_active:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="User account inactive or missing",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        auth_db.expunge(user)
+    return db.merge(user, load=False)
 
 
 def require_roles(*allowed_roles: str) -> Callable[[User], User]:

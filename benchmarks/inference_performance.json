@@ -1,0 +1,48 @@
+{
+  "generated_at": "2026-12-06T12:37:58.758559+00:00",
+  "warm_prediction_count": 2000,
+  "cold_start": {
+    "model_load_ms": 1139.303,
+    "first_prediction_ms": 23.45
+  },
+  "warm_stage_latency_ms": {
+    "feature_extraction": {
+      "mean_ms": 0.0363,
+      "median_ms": 0.0389,
+      "p95_ms": 0.044,
+      "p99_ms": 0.0473
+    },
+    "standardization": {
+      "mean_ms": 0.2027,
+      "median_ms": 0.1995,
+      "p95_ms": 0.2274,
+      "p99_ms": 0.2439
+    },
+    "isolation_forest_decision": {
+      "mean_ms": 9.7975,
+      "median_ms": 9.7712,
+      "p95_ms": 10.0267,
+      "p99_ms": 10.2264
+    },
+    "rule_and_hybrid_eval": {
+      "mean_ms": 0.0373,
+      "median_ms": 0.0372,
+      "p95_ms": 0.0488,
+      "p99_ms": 0.0574
+    },
+    "end_to_end_single_trade": {
+      "mean_ms": 10.2064,
+      "median_ms": 10.1719,
+      "p95_ms": 10.3622,
+      "p99_ms": 10.5795
+    }
+  },
+  "throughput_tps": 97.98,
+  "resources": {
+    "wall_elapsed_s": 40.417,
+    "cpu_time_s": 40.28,
+    "cpu_utilization_pct_single_core": 99.7,
+    "rss_before_mb": 38.66,
+    "rss_after_mb": 135.46
+  }
+}
