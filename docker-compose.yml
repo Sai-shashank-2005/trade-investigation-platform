@@ -1,0 +1,50 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: trade-sentinel-backend
+    ports:
+      - "9999:8000"
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////data/sentinel.db}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-trade-sentinel-local-compose-secret-key-change-me}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:6666,http://127.0.0.1:6666}
+      MODEL_ARTIFACTS_DIR: /app/artifacts
+      SEED_DEFAULT_USERS: ${SEED_DEFAULT_USERS:-true}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-SentinelAdmin!2026}
+      BOOTSTRAP_ANALYST_PASSWORD: ${BOOTSTRAP_ANALYST_PASSWORD:-SentinelAnalyst!2026}
+      BOOTSTRAP_VIEWER_PASSWORD: ${BOOTSTRAP_VIEWER_PASSWORD:-SentinelViewer!2026}
+    volumes:
+      - sentinel_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: trade-sentinel-frontend
+    ports:
+      - "6666:5173"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:5173/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+
+volumes:
+  sentinel_data:
+    driver: local

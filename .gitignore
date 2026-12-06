@@ -38,3 +38,7 @@ test-results/
 # OS / Editor
 .DS_Store
 *.swp
+
+# Ignore auto-generated assistant duplicates
+CLAUDE.md
+.claude/
