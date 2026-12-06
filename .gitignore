@@ -1,0 +1,40 @@
+# Runtime state, logs & local env
+.state/
+*.log
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+playwright-report/
+test-results/
+
+# Local SQLite databases & generated data/backups (keep model artifacts explicit if needed)
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# GitNexus local index
+.gitnexus/
+
+# OS / Editor
+.DS_Store
+*.swp
