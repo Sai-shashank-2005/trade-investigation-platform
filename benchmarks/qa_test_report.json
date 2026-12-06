@@ -1,0 +1,222 @@
+{
+  "generated_at": "2026-12-06T17:04:00+00:00",
+  "branch": "fix/final-production-hardening",
+  "base_commit": "8d90744",
+  "summary": {
+    "total_checks": 20,
+    "passed": 20,
+    "failed": 0,
+    "blocked": 0,
+    "not_tested": 0,
+    "reconciliation_note": "1-to-1 correspondence: summary.total_checks == len(tests) == 20 and passed + failed + blocked + not_tested == 20. Individual pytest test counts (29 total across 10 test modules) are recorded inside actual_result and subcheck_count.",
+    "pytest_total_assertions": 29,
+    "defects_remediated_on_branch": [
+      "DEFECT-05 (Hybrid ML suppression on pure-ML / weak-rule trades)",
+      "DEFECT-06 (Missing login rate limiting & username-enumeration timing difference)",
+      "DEFECT-07 (Repeated explanations_json deserialization in GET /analytics/overview)",
+      "DEFECT-08 (SQLite WAL 1.2 GB unbounded growth under continuous unpaused reader soak)"
+    ]
+  },
+  "tests": [
+    {
+      "test_id": "QA-BE-AI-01",
+      "category": "AI Pipeline Tests",
+      "input": "backend/.venv/bin/pytest tests/test_ai_pipeline.py -v",
+      "subcheck_count": 5,
+      "expected_result": "Zero split leakage, stateless predict_one == predict_batch_independent, sub-threshold structuring (wash=0.34, OTT=9.5, vel=11, cp=0.62, HK) flagged anomaly without crypto false-positive spike",
+      "actual_result": "5/5 passed (scoring_policy=ml_floor_preserved)",
+      "status": "PASS",
+      "evidence": "backend/tests/test_ai_pipeline.py"
+    },
+    {
+      "test_id": "QA-BE-EXHAUST-01",
+      "category": "API Edge Cases",
+      "input": "backend/.venv/bin/pytest tests/test_api_exhaustive.py -v",
+      "subcheck_count": 3,
+      "expected_result": "Expired JWT 401, failed live trade rollback without partial write, missing model artifact safe failure without stack trace",
+      "actual_result": "3/3 passed",
+      "status": "PASS",
+      "evidence": "backend/tests/test_api_exhaustive.py"
+    },
+    {
+      "test_id": "QA-BE-WORKFLOW-01",
+      "category": "API & DB Workflows",
+      "input": "backend/.venv/bin/pytest tests/test_api_workflow.py -v",
+      "subcheck_count": 2,
+      "expected_result": "Unified AnalysisService parity between live/CSV ingestion, investigation transitions, audit trail, bad CSV / non-finite validation",
+      "actual_result": "2/2 passed",
+      "status": "PASS",
+      "evidence": "backend/tests/test_api_workflow.py"
+    },
+    {
+      "test_id": "QA-BE-CONC-TRADE-01",
+      "category": "Concurrency & SQLite WAL",
+      "input": "backend/.venv/bin/pytest tests/test_concurrency.py -v",
+      "subcheck_count": 1,
+      "expected_result": "32 concurrent live trade writes across 16 threads succeed with 201 and zero lock errors",
+      "actual_result": "1/1 passed (32/32 HTTP 201)",
+      "status": "PASS",
+      "evidence": "backend/tests/test_concurrency.py"
+    },
+    {
+      "test_id": "QA-BE-CONC-INV-01",
+      "category": "Concurrency & SQLite WAL",
+      "input": "backend/.venv/bin/pytest tests/test_investigation_concurrency.py -v",
+      "subcheck_count": 1,
+      "expected_result": "24 concurrent investigation creations + 16 concurrent trade writes + 24 concurrent PATCH updates succeed cleanly",
+      "actual_result": "1/1 passed (all HTTP 201/200)",
+      "status": "PASS",
+      "evidence": "backend/tests/test_investigation_concurrency.py"
+    },
+    {
+      "test_id": "QA-CSV-ADV-01",
+      "category": "Bulk CSV Ingestion",
+      "input": "backend/.venv/bin/pytest tests/test_csv_adversarial.py -v",
+      "subcheck_count": 4,
+      "expected_result": "Malformed/NUL/duplicate-header/>128KB field -> 400, >5000 rows -> 413, concurrent CSV batches 201, formula/SQLi/XSS safe handling",
+      "actual_result": "4/4 passed including test_csv_over_5000_rows_rejected_413",
+      "status": "PASS",
+      "evidence": "backend/tests/test_csv_adversarial.py"
+    },
+    {
+      "test_id": "QA-BE-HEALTH-01",
+      "category": "Health & Config",
+      "input": "backend/.venv/bin/pytest tests/test_health.py -v",
+      "subcheck_count": 2,
+      "expected_result": "/health reports db ok + model loaded; CORS parser handles CSV & JSON formats",
+      "actual_result": "2/2 passed",
+      "status": "PASS",
+      "evidence": "backend/tests/test_health.py"
+    },
+    {
+      "test_id": "QA-DB-MIG-01",
+      "category": "Database Migrations",
+      "input": "backend/.venv/bin/pytest tests/test_migrations.py -v",
+      "subcheck_count": 2,
+      "expected_result": "Alembic upgrade head -> downgrade base -> upgrade head clean; 0002_analytics_summary backfills rule_trigger_counts from existing rows",
+      "actual_result": "2/2 passed",
+      "status": "PASS",
+      "evidence": "backend/tests/test_migrations.py"
+    },
+    {
+      "test_id": "QA-BE-PROP-01",
+      "category": "Property Fuzzing",
+      "input": "backend/.venv/bin/pytest tests/test_properties.py -v",
+      "subcheck_count": 2,
+      "expected_result": "Hypothesis fuzzing verifies finite feature invariants and safe CSV prefix sanitization across 180+ generated inputs",
+      "actual_result": "2/2 passed",
+      "status": "PASS",
+      "evidence": "backend/tests/test_properties.py"
+    },
+    {
+      "test_id": "QA-SEC-UNIT-01",
+      "category": "Security & Rate Limiting",
+      "input": "backend/.venv/bin/pytest tests/test_security.py -v",
+      "subcheck_count": 7,
+      "expected_result": "Production secret guard, 413 streaming cap, PBKDF2 hashing, CSV neutralization, RBAC, security headers, per-IP & per-username 429 + Retry-After + window recovery + no credential logging",
+      "actual_result": "7/7 passed",
+      "status": "PASS",
+      "evidence": "backend/tests/test_security.py"
+    },
+    {
+      "test_id": "QA-BE-LINT-01",
+      "category": "Static Analysis",
+      "input": "backend/.venv/bin/ruff check app tests alembic/versions/0002_analytics_summary.py",
+      "subcheck_count": 1,
+      "expected_result": "Zero lint/style/import violations on application, test, and new migration code",
+      "actual_result": "All checks passed (0 errors)",
+      "status": "PASS",
+      "evidence": "backend/pyproject.toml"
+    },
+    {
+      "test_id": "QA-SEC-ZAP-FE-01",
+      "category": "Dynamic Security Scan",
+      "input": "docker run ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://127.0.0.1:6680",
+      "subcheck_count": 1,
+      "expected_result": "Zero High/Critical/FAIL alerts on frontend nginx deployment",
+      "actual_result": "64 PASS, 0 FAIL, 4 WARN-NEW (1 Medium intentional style-src CSP for Recharts/Vite SVG, 3 Low COEP/COOP/CORP headers)",
+      "status": "PASS",
+      "evidence": "benchmarks/zap_report.md, benchmarks/zap/zap_frontend.json"
+    },
+    {
+      "test_id": "QA-SEC-ZAP-BE-01",
+      "category": "Dynamic Security Scan",
+      "input": "docker run ghcr.io/zaproxy/zaproxy:stable zap-api-scan.py -t http://127.0.0.1:9999/openapi.json -f openapi",
+      "subcheck_count": 1,
+      "expected_result": "Zero SQLi/XSS/CMDi/SSTI/PathTraversal/FAIL alerts across all 21 OpenAPI operations",
+      "actual_result": "119 PASS, 0 FAIL, 1 Low WARN (Cross-Origin-Resource-Policy: same-site)",
+      "status": "PASS",
+      "evidence": "benchmarks/zap_report.md, benchmarks/zap/zap_backend_api.json"
+    },
+    {
+      "test_id": "QA-FE-BUILD-TEST-01",
+      "category": "Frontend Unit & Build",
+      "input": "cd frontend && pnpm build && pnpm test",
+      "subcheck_count": 2,
+      "expected_result": "TypeScript strict check, Vite production bundle, and Vitest suite pass cleanly",
+      "actual_result": "tsc + vite build succeeded (1.58s); Vitest 2/2 passed",
+      "status": "PASS",
+      "evidence": "frontend/src/App.test.tsx"
+    },
+    {
+      "test_id": "QA-FE-E2E-01",
+      "category": "Frontend E2E Browser",
+      "input": "cd frontend && pnpm test:e2e (against http://127.0.0.1:6680)",
+      "subcheck_count": 1,
+      "expected_result": "Auth, live trade, CSV upload, anomaly modal, investigation updates, and responsive layout pass with hardened Nginx CSP",
+      "actual_result": "1/1 Playwright E2E test passed in 2.5s",
+      "status": "PASS",
+      "evidence": "frontend/tests/e2e.spec.ts"
+    },
+    {
+      "test_id": "QA-AI-VAL-POLICY-01",
+      "category": "AI Evaluation & Ablation",
+      "input": "backend/.venv/bin/python benchmarks/eval_scoring_policies.py && backend/.venv/bin/python benchmarks/run_model_eval.py",
+      "subcheck_count": 1,
+      "expected_result": "Policy D4 selected on validation recovers sub-threshold structuring recall without FP inflation",
+      "actual_result": "Held-out Hybrid F1=0.9600 (R=1.0000); Unseen Sub-threshold Structuring Hybrid F1 jumped from 0.6486 to 0.9799",
+      "status": "PASS",
+      "evidence": "benchmarks/scoring_policy_validation.json, benchmarks/model_evaluation.json"
+    },
+    {
+      "test_id": "QA-AI-REALWORLD-01",
+      "category": "Real-World Dataset Evaluation",
+      "input": "backend/.venv/bin/python benchmarks/run_real_world_eval.py (OpenML #1597 ULB Credit Card Fraud, DbCL v1.0)",
+      "subcheck_count": 1,
+      "expected_result": "Measure schema compatibility and chronological hold-out generalization on 284,807 real transactions",
+      "actual_result": "Zero-shot schema transfer ROC-AUC=0.5778 (incompatibility confirmed); native 29-feature chronological IsolationForest achieved ROC-AUC=0.9520 (Recall 0.5600 at 0.85% FPR, PR-AUC 0.0526 under 0.13% base rate)",
+      "status": "PASS",
+      "evidence": "benchmarks/real_world_evaluation.json"
+    },
+    {
+      "test_id": "QA-PERF-ANALYTICS-01",
+      "category": "Analytics Scale Benchmark",
+      "input": "backend/.venv/bin/python benchmarks/bench_analytics.py --label baseline && --label optimized",
+      "subcheck_count": 5,
+      "expected_result": "GET /analytics/overview latency improved across 100..50,000 rows via rule_trigger_counts + covering index",
+      "actual_result": "50k-row in-process p99 cut from 43.85ms to 15.28ms; live 25-user mixed-load p50 cut from 1,600-3,300ms to 120-130ms",
+      "status": "PASS",
+      "evidence": "benchmarks/analytics_optimization.json"
+    },
+    {
+      "test_id": "QA-PERF-LOAD-01",
+      "category": "API Concurrency & Rate Limit Live Check",
+      "input": "backend/.venv/bin/python benchmarks/run_load_suite.py",
+      "subcheck_count": 17,
+      "expected_result": "0.0% errors across u=1..100 read/write/mixed and bulk=5; live login burst throttled 429",
+      "actual_result": "0.0% errors on all 16 Locust runs (u=1..100 read 105.84 RPS peak, write 36.69 TPS peak, mixed 65.99 RPS peak); 12-login burst returned 10x401 + 2x429 (Retry-After: 60)",
+      "status": "PASS",
+      "evidence": "benchmarks/api_performance.json, benchmarks/scalability_results.json"
+    },
+    {
+      "test_id": "QA-PERF-SOAK-01",
+      "category": "Extended 15-Minute Soak Test",
+      "input": "backend/.venv/bin/python benchmarks/run_soak_test.py --duration 900 --users 25",
+      "subcheck_count": 1,
+      "expected_result": "Sustained stability over 900s mixed load; monitor RSS, CPU, FD count, latency drift, DB/WAL size",
+      "actual_result": "61,271 requests over 902.79s, 0 failures (0.0%), 67.87 RPS, zero latency drift (p99 777ms->728ms), 113->113 FDs, 0 lock errors; discovered 1,236MB WAL growth under unpaused reads -> added PRAGMA journal_size_limit=67108864",
+      "status": "PASS",
+      "evidence": "benchmarks/soak_results.json"
+    }
+  ]
+}

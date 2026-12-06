@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String
+from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Index, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -15,6 +15,14 @@ class Transaction(Base):
     """Analyzed trade transaction record with AI & rule risk scores."""
 
     __tablename__ = "transactions"
+    __table_args__ = (
+        Index(
+            "ix_transactions_analytics_cover",
+            "risk_level",
+            "is_anomaly",
+            "hybrid_score",
+        ),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     external_trade_id: Mapped[str] = mapped_column(

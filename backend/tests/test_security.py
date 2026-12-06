@@ -1,9 +1,12 @@
 """Security, RBAC, password hashing, CSV injection, and header tests."""
 
+import time as time_mod
+
 import pytest
 from fastapi.testclient import TestClient
 
 from app.core.config import Settings, get_settings
+from app.core.rate_limit import login_rate_limiter
 from app.core.security import hash_password, sanitize_csv_cell, verify_password
 from tests.conftest import login_token
 
@@ -58,6 +61,8 @@ def test_csv_formula_injection_neutralization() -> None:
     assert sanitize_csv_cell("+SUM(A1:A2)") == "'+SUM(A1:A2)"
     assert sanitize_csv_cell("-2+3") == "'-2+3"
     assert sanitize_csv_cell("@SUM(1,2)") == "'@SUM(1,2)"
+    assert sanitize_csv_cell("\n=CMD|'/C calc'!A0") == "'\n=CMD|'/C calc'!A0"
+    assert sanitize_csv_cell(" \n=1+1") == "' \n=1+1"
     assert sanitize_csv_cell("AAPL") == "AAPL"
 
 
@@ -154,3 +159,98 @@ def test_security_headers_and_export_sanitization(test_client: TestClient) -> No
     export_resp = test_client.get("/api/v1/transactions/export", headers=hdr)
     assert export_resp.status_code == 200
     assert "'=EVIL_PAYLOAD" in export_resp.text
+
+
+def test_login_rate_limiting_per_ip_and_username_with_recovery(
+    test_client: TestClient, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    settings = get_settings()
+    monkeypatch.setattr(settings, "login_rate_limit_enabled", True)
+    monkeypatch.setattr(settings, "login_rate_limit_window_seconds", 60)
+    monkeypatch.setattr(settings, "login_rate_limit_username_max_attempts", 3)
+    monkeypatch.setattr(settings, "login_rate_limit_ip_max_attempts", 5)
+    monkeypatch.setattr(settings, "trust_proxy_headers", True)
+
+    secret_probe = "SecretProbePassword!999"
+
+    # 1. Per-username throttling applies identically to known and unknown usernames (no enumeration)
+    for target_user in ("analyst", "nonexistent_probe_user"):
+        ip = "198.51.100.10" if target_user == "analyst" else "198.51.100.11"
+        statuses = []
+        for _ in range(3):
+            r = test_client.post(
+                "/api/v1/auth/login",
+                json={"username": target_user, "password": secret_probe},
+                headers={"X-Forwarded-For": ip},
+            )
+            statuses.append(r.status_code)
+        assert statuses == [401, 401, 401]
+
+        throttled = test_client.post(
+            "/api/v1/auth/login",
+            json={"username": target_user, "password": secret_probe},
+            headers={"X-Forwarded-For": "203.0.113.55"},  # different IP, same username!
+        )
+        assert throttled.status_code == 429
+        assert int(throttled.headers["Retry-After"]) >= 1
+        assert throttled.json()["detail"] == "Too many authentication attempts. Please retry later."
+
+    # 2. Per-IP throttling blocks spraying across distinct usernames
+    spray_ip = "198.51.100.99"
+    for i in range(5):
+        resp = test_client.post(
+            "/api/v1/auth/login",
+            json={"username": f"spray_user_{i}", "password": secret_probe},
+            headers={"X-Forwarded-For": spray_ip},
+        )
+        assert resp.status_code == 401
+
+    ip_throttled = test_client.post(
+        "/api/v1/auth/login",
+        json={"username": "viewer", "password": settings.bootstrap_viewer_password},
+        headers={"X-Forwarded-For": spray_ip},
+    )
+    assert ip_throttled.status_code == 429
+    assert int(ip_throttled.headers["Retry-After"]) >= 1
+
+    # 3. Spoofed X-Forwarded-For must be ignored when trust_proxy_headers is False
+    monkeypatch.setattr(settings, "trust_proxy_headers", False)
+    r_direct = test_client.post(
+        "/api/v1/auth/login",
+        json={"username": "viewer", "password": settings.bootstrap_viewer_password},
+        headers={"X-Forwarded-For": spray_ip},
+    )
+    assert r_direct.status_code == 200
+
+    # 4. Recovery after rate-limit window elapses
+    base_now = time_mod.monotonic()
+    monkeypatch.setattr(settings, "login_rate_limit_window_seconds", 2)
+    login_rate_limiter.reset()
+    monkeypatch.setattr("app.core.rate_limit.time.monotonic", lambda: base_now)
+    for _ in range(3):
+        assert (
+            test_client.post(
+                "/api/v1/auth/login",
+                json={"username": "admin", "password": secret_probe},
+            ).status_code
+            == 401
+        )
+    assert (
+        test_client.post(
+            "/api/v1/auth/login",
+            json={"username": "admin", "password": settings.bootstrap_admin_password},
+        ).status_code
+        == 429
+    )
+    monkeypatch.setattr("app.core.rate_limit.time.monotonic", lambda: base_now + 3.0)
+    recovered = test_client.post(
+        "/api/v1/auth/login",
+        json={"username": "admin", "password": settings.bootstrap_admin_password},
+    )
+    assert recovered.status_code == 200
+    token = recovered.json()["access_token"]
+
+    # 5. Neither plaintext password nor JWT token is emitted in application logs
+    assert secret_probe not in caplog.text
+    assert settings.bootstrap_admin_password not in caplog.text
+    assert token not in caplog.text

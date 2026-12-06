@@ -1,0 +1,162 @@
+{
+  "generated_at": "2026-12-06T16:34:36.983514+00:00",
+  "dataset": {
+    "name": "Credit Card Fraud Detection (MLG-ULB & Worldline)",
+    "source": "OpenML data_id=1597",
+    "license": "Database Contents License (DbCL v1.0)",
+    "citation": "Dal Pozzolo et al., CIDM IEEE 2015",
+    "total_rows": 284807,
+    "total_frauds": 492,
+    "fraud_rate_pct": 0.1727,
+    "feature_count": 29,
+    "privacy_note": "Features V1..V28 are pre-anonymized PCA components published by MLG-ULB; raw cache stored outside Git.",
+    "splits": {
+      "train_chronological_60pct": {
+        "rows": 170884,
+        "frauds": 360
+      },
+      "val_chronological_20pct": {
+        "rows": 56961,
+        "frauds": 57
+      },
+      "test_chronological_20pct": {
+        "rows": 56962,
+        "frauds": 75
+      }
+    }
+  },
+  "schema_compatibility_assessment": {
+    "compatible_features": [
+      "Amount -> notional_value/price"
+    ],
+    "missing_surveillance_features": [
+      "symbol",
+      "quantity",
+      "reference_price",
+      "asset_volatility",
+      "velocity_1h",
+      "order_to_trade_ratio",
+      "counterparty_risk",
+      "self_trade_ratio",
+      "jurisdiction"
+    ],
+    "unmappable_real_world_features": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "V5",
+      "V6",
+      "V7",
+      "V8",
+      "V9",
+      "V10",
+      "V11",
+      "V12",
+      "V13",
+      "V14",
+      "V15",
+      "V16",
+      "V17",
+      "V18",
+      "V19",
+      "V20",
+      "V21",
+      "V22",
+      "V23",
+      "V24",
+      "V25",
+      "V26",
+      "V27",
+      "V28"
+    ],
+    "conclusion": "Pretrained iforest-v1.0.0 cannot observe V1..V28 behavioral embeddings and defaults missing trade-surveillance signals to neutral values, so zero-shot cross-domain transfer is unsuitable for production card-fraud gating. Refitting the exact same IsolationForest pipeline on ULB's native 29 features (V1..V28 + Amount) validates the underlying unsupervised ML architecture on real imbalanced data."
+  },
+  "zero_shot_transfer_pretrained_model": {
+    "evaluation_subset": "10000 chronological test records (all 75 frauds + 9925 normals)",
+    "ml_only_thresh_62": {
+      "sample_count": 10000,
+      "positive_count": 75,
+      "threshold": 62.0,
+      "tp": 11,
+      "tn": 9925,
+      "fp": 0,
+      "fn": 64,
+      "precision": 1.0,
+      "recall": 0.1467,
+      "f1": 0.2558,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.8533,
+      "roc_auc": 0.5778,
+      "pr_auc": 0.1663
+    },
+    "hybrid_engine_thresh_60": {
+      "sample_count": 10000,
+      "positive_count": 75,
+      "threshold": 60.0,
+      "tp": 9,
+      "tn": 9925,
+      "fp": 0,
+      "fn": 66,
+      "precision": 1.0,
+      "recall": 0.12,
+      "f1": 0.2143,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.88,
+      "roc_auc": 0.5778,
+      "pr_auc": 0.1663
+    }
+  },
+  "pipeline_validation_on_real_features": {
+    "model": "StandardScaler + IsolationForest(n_estimators=200, max_samples=512, random_state=42)",
+    "fit_policy": "Strictly chronological train slice (0..60%); thresholds selected strictly on val (60..80%); evaluated on future test (80..100%).",
+    "validation_selected_threshold": {
+      "sample_count": 56961,
+      "positive_count": 57,
+      "threshold": 82.0,
+      "tp": 31,
+      "tn": 56164,
+      "fp": 740,
+      "fn": 26,
+      "precision": 0.0402,
+      "recall": 0.5439,
+      "f1": 0.0749,
+      "false_positive_rate": 0.013,
+      "false_negative_rate": 0.4561,
+      "roc_auc": 0.9397,
+      "pr_auc": 0.0294
+    },
+    "held_out_test_val_f1_threshold": {
+      "sample_count": 56962,
+      "positive_count": 75,
+      "threshold": 82.0,
+      "tp": 42,
+      "tn": 56405,
+      "fp": 482,
+      "fn": 33,
+      "precision": 0.0802,
+      "recall": 0.56,
+      "f1": 0.1402,
+      "false_positive_rate": 0.0085,
+      "false_negative_rate": 0.44,
+      "roc_auc": 0.952,
+      "pr_auc": 0.0526
+    },
+    "held_out_test_p998_low_fpr_threshold": {
+      "sample_count": 56962,
+      "positive_count": 75,
+      "threshold": 116.9164,
+      "tp": 1,
+      "tn": 56823,
+      "fp": 64,
+      "fn": 74,
+      "precision": 0.0154,
+      "recall": 0.0133,
+      "f1": 0.0143,
+      "false_positive_rate": 0.0011,
+      "false_negative_rate": 0.9867,
+      "roc_auc": 0.952,
+      "pr_auc": 0.0526
+    }
+  }
+}

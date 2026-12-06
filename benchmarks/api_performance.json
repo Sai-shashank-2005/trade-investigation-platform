@@ -1,0 +1,670 @@
+{
+  "generated_at": "2026-12-06T16:45:54.724513+00:00",
+  "host": "http://127.0.0.1:9999",
+  "backend_workers": 1,
+  "runs": [
+    {
+      "workload": "read",
+      "users": 1,
+      "duration_s": 8.31,
+      "requests": 167,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "successful_rps": 20.09,
+      "p50_ms": 15.0,
+      "p95_ms": 21.0,
+      "p99_ms": 26.0,
+      "max_ms": 38.134595000883564,
+      "container_stats": {
+        "cpu_pct": "0.22%",
+        "mem_usage": "142.9MiB / 15.27GiB"
+      },
+      "exit_code": 0,
+      "endpoints": [
+        {
+          "name": "GET /api/v1/analytics/overview",
+          "requests": 32,
+          "failures": 0,
+          "rps": 4.1,
+          "p50_ms": 20.0,
+          "p95_ms": 22.0,
+          "p99_ms": 22.0
+        },
+        {
+          "name": "GET /api/v1/investigations",
+          "requests": 14,
+          "failures": 0,
+          "rps": 1.8,
+          "p50_ms": 10.0,
+          "p95_ms": 38.0,
+          "p99_ms": 38.0
+        },
+        {
+          "name": "GET /api/v1/transactions",
+          "requests": 121,
+          "failures": 0,
+          "rps": 15.51,
+          "p50_ms": 15.0,
+          "p95_ms": 17.0,
+          "p99_ms": 18.0
+        }
+      ]
+    },
+    {
+      "workload": "read",
+      "users": 10,
+      "duration_s": 8.31,
+      "requests": 880,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "successful_rps": 105.84,
+      "p50_ms": 59.0,
+      "p95_ms": 94.0,
+      "p99_ms": 130.0,
+      "max_ms": 165.71492799994303,
+      "container_stats": {
+        "cpu_pct": "23.38%",
+        "mem_usage": "157.8MiB / 15.27GiB"
+      },
+      "exit_code": 0,
+      "endpoints": [
+        {
+          "name": "GET /api/v1/analytics/overview",
+          "requests": 178,
+          "failures": 0,
+          "rps": 22.72,
+          "p50_ms": 35.0,
+          "p95_ms": 54.0,
+          "p99_ms": 67.0
+        },
+        {
+          "name": "GET /api/v1/investigations",
+          "requests": 92,
+          "failures": 0,
+          "rps": 11.74,
+          "p50_ms": 24.0,
+          "p95_ms": 39.0,
+          "p99_ms": 53.0
+        },
+        {
+          "name": "GET /api/v1/transactions",
+          "requests": 610,
+          "failures": 0,
+          "rps": 77.85,
+          "p50_ms": 69.0,
+          "p95_ms": 100.0,
+          "p99_ms": 140.0
+        }
+      ]
+    },
+    {
+      "workload": "read",
+      "users": 25,
+      "duration_s": 8.33,
+      "requests": 704,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "successful_rps": 84.53,
+      "p50_ms": 280.0,
+      "p95_ms": 360.0,
+      "p99_ms": 440.0,
+      "max_ms": 517.4321590020554,
+      "container_stats": {
+        "cpu_pct": "11.28%",
+        "mem_usage": "209.4MiB / 15.27GiB"
+      },
+      "exit_code": 0,
+      "endpoints": [
+        {
+          "name": "GET /api/v1/analytics/overview",
+          "requests": 110,
+          "failures": 0,
+          "rps": 14.03,
+          "p50_ms": 68.0,
+          "p95_ms": 200.0,
+          "p99_ms": 260.0
+        },
+        {
+          "name": "GET /api/v1/investigations",
+          "requests": 83,
+          "failures": 0,
+          "rps": 10.59,
+          "p50_ms": 60.0,
+          "p95_ms": 120.0,
+          "p99_ms": 267.0
+        },
+        {
+          "name": "GET /api/v1/transactions",
+          "requests": 511,
+          "failures": 0,
+          "rps": 65.18,
+          "p50_ms": 300.0,
+          "p95_ms": 370.0,
+          "p99_ms": 450.0
+        }
+      ]
+    },
+    {
+      "workload": "read",
+      "users": 50,
+      "duration_s": 10.37,
+      "requests": 880,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "successful_rps": 84.84,
+      "p50_ms": 600.0,
+      "p95_ms": 750.0,
+      "p99_ms": 830.0,
+      "max_ms": 917.1311099999002,
+      "container_stats": {
+        "cpu_pct": "57.94%",
+        "mem_usage": "253MiB / 15.27GiB"
+      },
+      "exit_code": 0,
+      "endpoints": [
+        {
+          "name": "GET /api/v1/analytics/overview",
+          "requests": 202,
+          "failures": 0,
+          "rps": 20.57,
+          "p50_ms": 180.0,
+          "p95_ms": 280.0,
+          "p99_ms": 310.0
+        },
+        {
+          "name": "GET /api/v1/investigations",
+          "requests": 78,
+          "failures": 0,
+          "rps": 7.94,
+          "p50_ms": 170.0,
+          "p95_ms": 250.0,
+          "p99_ms": 320.0
+        },
+        {
+          "name": "GET /api/v1/transactions",
+          "requests": 600,
+          "failures": 0,
+          "rps": 61.1,
+          "p50_ms": 640.0,
+          "p95_ms": 780.0,
+          "p99_ms": 840.0
+        }
+      ]
+    },
+    {
+      "workload": "read",
+      "users": 100,
+      "duration_s": 14.38,
+      "requests": 1218,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "successful_rps": 84.69,
+      "p50_ms": 1000.0,
+      "p95_ms": 1300.0,
+      "p99_ms": 1400.0,
+      "max_ms": 1483.8885279968963,
+      "container_stats": {
+        "cpu_pct": "101.36%",
+        "mem_usage": "323.7MiB / 15.27GiB"
+      },
+      "exit_code": 0,
+      "endpoints": [
+        {
+          "name": "GET /api/v1/analytics/overview",
+          "requests": 278,
+          "failures": 0,
+          "rps": 20.08,
+          "p50_ms": 710.0,
+          "p95_ms": 820.0,
+          "p99_ms": 870.0
+        },
+        {
+          "name": "GET /api/v1/investigations",
+          "requests": 120,
+          "failures": 0,
+          "rps": 8.67,
+          "p50_ms": 710.0,
+          "p95_ms": 820.0,
+          "p99_ms": 850.0
+        },
+        {
+          "name": "GET /api/v1/transactions",
+          "requests": 820,
+          "failures": 0,
+          "rps": 59.23,
+          "p50_ms": 1200.0,
+          "p95_ms": 1400.0,
+          "p99_ms": 1400.0
+        }
+      ]
+    },
+    {
+      "workload": "write",
+      "users": 1,
+      "duration_s": 8.33,
+      "requests": 134,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "successful_rps": 16.09,
+      "p50_ms": 28.0,
+      "p95_ms": 35.0,
+      "p99_ms": 48.0,
+      "max_ms": 51.01558699971065,
+      "container_stats": {
+        "cpu_pct": "0.18%",
+        "mem_usage": "323.2MiB / 15.27GiB"
+      },
+      "exit_code": 0,
+      "endpoints": [
+        {
+          "name": "POST /api/v1/live-trades",
+          "requests": 134,
+          "failures": 0,
+          "rps": 17.11,
+          "p50_ms": 28.0,
+          "p95_ms": 35.0,
+          "p99_ms": 48.0
+        }
+      ]
+    },
+    {
+      "workload": "write",
+      "users": 10,
+      "duration_s": 8.37,
+      "requests": 307,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "successful_rps": 36.69,
+      "p50_ms": 210.0,
+      "p95_ms": 360.0,
+      "p99_ms": 550.0,
+      "max_ms": 765.3751780017046,
+      "container_stats": {
+        "cpu_pct": "0.57%",
+        "mem_usage": "306MiB / 15.27GiB"
+      },
+      "exit_code": 0,
+      "endpoints": [
+        {
+          "name": "POST /api/v1/live-trades",
+          "requests": 307,
+          "failures": 0,
+          "rps": 39.33,
+          "p50_ms": 210.0,
+          "p95_ms": 360.0,
+          "p99_ms": 550.0
+        }
+      ]
+    },
+    {
+      "workload": "write",
+      "users": 25,
+      "duration_s": 10.37,
+      "requests": 373,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "successful_rps": 35.97,
+      "p50_ms": 320.0,
+      "p95_ms": 2100.0,
+      "p99_ms": 4100.0,
+      "max_ms": 5828.034830999968,
+      "container_stats": {
+        "cpu_pct": "5.80%",
+        "mem_usage": "305.8MiB / 15.27GiB"
+      },
+      "exit_code": 0,
+      "endpoints": [
+        {
+          "name": "POST /api/v1/live-trades",
+          "requests": 373,
+          "failures": 0,
+          "rps": 38.11,
+          "p50_ms": 320.0,
+          "p95_ms": 2100.0,
+          "p99_ms": 4100.0
+        }
+      ]
+    },
+    {
+      "workload": "write",
+      "users": 50,
+      "duration_s": 10.32,
+      "requests": 350,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "successful_rps": 33.92,
+      "p50_ms": 570.0,
+      "p95_ms": 4300.0,
+      "p99_ms": 6400.0,
+      "max_ms": 7599.31517100631,
+      "container_stats": {
+        "cpu_pct": "30.92%",
+        "mem_usage": "301.9MiB / 15.27GiB"
+      },
+      "exit_code": 0,
+      "endpoints": [
+        {
+          "name": "POST /api/v1/live-trades",
+          "requests": 350,
+          "failures": 0,
+          "rps": 35.6,
+          "p50_ms": 570.0,
+          "p95_ms": 4300.0,
+          "p99_ms": 6400.0
+        }
+      ]
+    },
+    {
+      "workload": "write",
+      "users": 100,
+      "duration_s": 14.32,
+      "requests": 497,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "successful_rps": 34.7,
+      "p50_ms": 1700.0,
+      "p95_ms": 4400.0,
+      "p99_ms": 7200.0,
+      "max_ms": 9157.882693005376,
+      "container_stats": {
+        "cpu_pct": "124.37%",
+        "mem_usage": "300.1MiB / 15.27GiB"
+      },
+      "exit_code": 0,
+      "endpoints": [
+        {
+          "name": "POST /api/v1/live-trades",
+          "requests": 497,
+          "failures": 0,
+          "rps": 35.93,
+          "p50_ms": 1700.0,
+          "p95_ms": 4400.0,
+          "p99_ms": 7200.0
+        }
+      ]
+    },
+    {
+      "workload": "mixed",
+      "users": 1,
+      "duration_s": 8.32,
+      "requests": 149,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "successful_rps": 17.91,
+      "p50_ms": 20.0,
+      "p95_ms": 31.0,
+      "p99_ms": 40.0,
+      "max_ms": 44.608277996303514,
+      "container_stats": {
+        "cpu_pct": "0.24%",
+        "mem_usage": "307.8MiB / 15.27GiB"
+      },
+      "exit_code": 0,
+      "endpoints": [
+        {
+          "name": "GET /api/v1/analytics/overview",
+          "requests": 28,
+          "failures": 0,
+          "rps": 3.58,
+          "p50_ms": 22.0,
+          "p95_ms": 23.0,
+          "p99_ms": 23.0
+        },
+        {
+          "name": "GET /api/v1/transactions",
+          "requests": 71,
+          "failures": 0,
+          "rps": 9.07,
+          "p50_ms": 16.0,
+          "p95_ms": 18.0,
+          "p99_ms": 18.0
+        },
+        {
+          "name": "POST /api/v1/live-trades",
+          "requests": 50,
+          "failures": 0,
+          "rps": 6.39,
+          "p50_ms": 29.0,
+          "p95_ms": 35.0,
+          "p99_ms": 44.0
+        }
+      ]
+    },
+    {
+      "workload": "mixed",
+      "users": 10,
+      "duration_s": 8.3,
+      "requests": 548,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "successful_rps": 65.99,
+      "p50_ms": 100.0,
+      "p95_ms": 210.0,
+      "p99_ms": 270.0,
+      "max_ms": 312.6296429982176,
+      "container_stats": {
+        "cpu_pct": "0.24%",
+        "mem_usage": "311.3MiB / 15.27GiB"
+      },
+      "exit_code": 0,
+      "endpoints": [
+        {
+          "name": "GET /api/v1/analytics/overview",
+          "requests": 112,
+          "failures": 0,
+          "rps": 14.28,
+          "p50_ms": 77.0,
+          "p95_ms": 130.0,
+          "p99_ms": 160.0
+        },
+        {
+          "name": "GET /api/v1/transactions",
+          "requests": 273,
+          "failures": 0,
+          "rps": 34.82,
+          "p50_ms": 130.0,
+          "p95_ms": 240.0,
+          "p99_ms": 280.0
+        },
+        {
+          "name": "POST /api/v1/live-trades",
+          "requests": 163,
+          "failures": 0,
+          "rps": 20.79,
+          "p50_ms": 85.0,
+          "p95_ms": 140.0,
+          "p99_ms": 170.0
+        }
+      ]
+    },
+    {
+      "workload": "mixed",
+      "users": 25,
+      "duration_s": 10.32,
+      "requests": 624,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "successful_rps": 60.45,
+      "p50_ms": 240.0,
+      "p95_ms": 720.0,
+      "p99_ms": 830.0,
+      "max_ms": 916.217037003662,
+      "container_stats": {
+        "cpu_pct": "0.21%",
+        "mem_usage": "322.3MiB / 15.27GiB"
+      },
+      "exit_code": 0,
+      "endpoints": [
+        {
+          "name": "GET /api/v1/analytics/overview",
+          "requests": 147,
+          "failures": 0,
+          "rps": 15.03,
+          "p50_ms": 130.0,
+          "p95_ms": 210.0,
+          "p99_ms": 290.0
+        },
+        {
+          "name": "GET /api/v1/transactions",
+          "requests": 299,
+          "failures": 0,
+          "rps": 30.56,
+          "p50_ms": 570.0,
+          "p95_ms": 790.0,
+          "p99_ms": 900.0
+        },
+        {
+          "name": "POST /api/v1/live-trades",
+          "requests": 178,
+          "failures": 0,
+          "rps": 18.2,
+          "p50_ms": 130.0,
+          "p95_ms": 240.0,
+          "p99_ms": 380.0
+        }
+      ]
+    },
+    {
+      "workload": "mixed",
+      "users": 50,
+      "duration_s": 10.33,
+      "requests": 595,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "successful_rps": 57.61,
+      "p50_ms": 550.0,
+      "p95_ms": 1400.0,
+      "p99_ms": 1500.0,
+      "max_ms": 1707.181835998199,
+      "container_stats": {
+        "cpu_pct": "22.38%",
+        "mem_usage": "339.1MiB / 15.27GiB"
+      },
+      "exit_code": 0,
+      "endpoints": [
+        {
+          "name": "GET /api/v1/analytics/overview",
+          "requests": 121,
+          "failures": 0,
+          "rps": 12.29,
+          "p50_ms": 310.0,
+          "p95_ms": 470.0,
+          "p99_ms": 570.0
+        },
+        {
+          "name": "GET /api/v1/transactions",
+          "requests": 289,
+          "failures": 0,
+          "rps": 29.36,
+          "p50_ms": 1100.0,
+          "p95_ms": 1500.0,
+          "p99_ms": 1600.0
+        },
+        {
+          "name": "POST /api/v1/live-trades",
+          "requests": 185,
+          "failures": 0,
+          "rps": 18.8,
+          "p50_ms": 330.0,
+          "p95_ms": 580.0,
+          "p99_ms": 700.0
+        }
+      ]
+    },
+    {
+      "workload": "mixed",
+      "users": 100,
+      "duration_s": 14.33,
+      "requests": 818,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "successful_rps": 57.1,
+      "p50_ms": 1300.0,
+      "p95_ms": 2200.0,
+      "p99_ms": 2300.0,
+      "max_ms": 2634.524294997391,
+      "container_stats": {
+        "cpu_pct": "137.70%",
+        "mem_usage": "346.5MiB / 15.27GiB"
+      },
+      "exit_code": 0,
+      "endpoints": [
+        {
+          "name": "GET /api/v1/analytics/overview",
+          "requests": 175,
+          "failures": 0,
+          "rps": 12.7,
+          "p50_ms": 1000.0,
+          "p95_ms": 1200.0,
+          "p99_ms": 1300.0
+        },
+        {
+          "name": "GET /api/v1/transactions",
+          "requests": 384,
+          "failures": 0,
+          "rps": 27.86,
+          "p50_ms": 1800.0,
+          "p95_ms": 2200.0,
+          "p99_ms": 2500.0
+        },
+        {
+          "name": "POST /api/v1/live-trades",
+          "requests": 259,
+          "failures": 0,
+          "rps": 18.79,
+          "p50_ms": 1200.0,
+          "p95_ms": 1400.0,
+          "p99_ms": 1500.0
+        }
+      ]
+    },
+    {
+      "workload": "bulk",
+      "users": 5,
+      "duration_s": 10.31,
+      "requests": 109,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "successful_rps": 10.57,
+      "p50_ms": 410.0,
+      "p95_ms": 520.0,
+      "p99_ms": 600.0,
+      "max_ms": 685.2388650004286,
+      "container_stats": {
+        "cpu_pct": "24.89%",
+        "mem_usage": "340.4MiB / 15.27GiB"
+      },
+      "exit_code": 0,
+      "endpoints": [
+        {
+          "name": "POST /api/v1/transactions/upload [50r]",
+          "requests": 109,
+          "failures": 0,
+          "rps": 11.09,
+          "p50_ms": 410.0,
+          "p95_ms": 520.0,
+          "p99_ms": 600.0
+        }
+      ]
+    }
+  ],
+  "auth_rate_limit_verification": {
+    "username_window_limit": 10,
+    "statuses_for_12_attempts": [
+      401,
+      401,
+      401,
+      401,
+      401,
+      401,
+      401,
+      401,
+      401,
+      401,
+      429,
+      429
+    ],
+    "throttled_429_count": 2,
+    "retry_after_header": "60"
+  }
+}

@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, require_roles
 from app.core.config import get_settings
+from app.core.rate_limit import extract_client_ip, login_rate_limiter
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.auth import LoginRequest, TokenResponse, UserCreateRequest, UserResponse
@@ -22,14 +23,36 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 @router.post("/login", response_model=TokenResponse)
-def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse:
+def login(
+    payload: LoginRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+) -> TokenResponse:
     """Authenticate with username and password to receive a JWT access token."""
+    settings = get_settings()
+    if settings.login_rate_limit_enabled:
+        client_ip = extract_client_ip(
+            request, trust_proxy_headers=settings.trust_proxy_headers
+        )
+        retry_after = login_rate_limiter.check_and_record(
+            client_ip=client_ip,
+            username=payload.username,
+            window_seconds=settings.login_rate_limit_window_seconds,
+            ip_max_attempts=settings.login_rate_limit_ip_max_attempts,
+            username_max_attempts=settings.login_rate_limit_username_max_attempts,
+        )
+        if retry_after is not None:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Too many authentication attempts. Please retry later.",
+                headers={"Retry-After": str(retry_after)},
+            )
+
     try:
         token, user = authenticate_user(db, payload.username, payload.password)
     except AuthError as exc:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=str(exc)) from exc
 
-    settings = get_settings()
     return TokenResponse(
         access_token=token,
         expires_in=settings.jwt_expire_minutes * 60,

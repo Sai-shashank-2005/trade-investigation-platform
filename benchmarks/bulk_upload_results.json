@@ -1,0 +1,88 @@
+{
+  "generated_at": "2026-12-06T13:04:51.024422+00:00",
+  "target_url": "http://127.0.0.1:9999/api/v1/transactions/upload",
+  "configured_limits": {
+    "max_csv_upload_bytes": 5242880,
+    "max_csv_rows": 5000
+  },
+  "results": [
+    {
+      "rows_requested": 1,
+      "file_size_bytes": 275,
+      "file_size_kb": 0.27,
+      "http_status": 201,
+      "total_time_s": 0.0561,
+      "accepted": 1,
+      "rejected": 0,
+      "throughput_rows_per_s": 17.83,
+      "container_mem_before_mb": 131.0,
+      "container_mem_after_mb": 131.4,
+      "detail": null
+    },
+    {
+      "rows_requested": 10,
+      "file_size_bytes": 1113,
+      "file_size_kb": 1.09,
+      "http_status": 201,
+      "total_time_s": 0.0552,
+      "accepted": 10,
+      "rejected": 0,
+      "throughput_rows_per_s": 181.24,
+      "container_mem_before_mb": 130.6,
+      "container_mem_after_mb": 144.3,
+      "detail": null
+    },
+    {
+      "rows_requested": 100,
+      "file_size_bytes": 9681,
+      "file_size_kb": 9.45,
+      "http_status": 201,
+      "total_time_s": 0.1967,
+      "accepted": 100,
+      "rejected": 0,
+      "throughput_rows_per_s": 508.41,
+      "container_mem_before_mb": 144.3,
+      "container_mem_after_mb": 163.3,
+      "detail": null
+    },
+    {
+      "rows_requested": 1000,
+      "file_size_bytes": 97171,
+      "file_size_kb": 94.89,
+      "http_status": 201,
+      "total_time_s": 2.4983,
+      "accepted": 1000,
+      "rejected": 0,
+      "throughput_rows_per_s": 400.27,
+      "container_mem_before_mb": 163.2,
+      "container_mem_after_mb": 176.3,
+      "detail": null
+    },
+    {
+      "rows_requested": 5000,
+      "file_size_bytes": 489571,
+      "file_size_kb": 478.1,
+      "http_status": 201,
+      "total_time_s": 10.2178,
+      "accepted": 5000,
+      "rejected": 0,
+      "throughput_rows_per_s": 489.34,
+      "container_mem_before_mb": 176.0,
+      "container_mem_after_mb": 220.0,
+      "detail": null
+    },
+    {
+      "rows_requested": 10000,
+      "file_size_bytes": 990071,
+      "file_size_kb": 966.87,
+      "http_status": 413,
+      "total_time_s": 0.0702,
+      "accepted": 0,
+      "rejected": 10000,
+      "throughput_rows_per_s": 0.0,
+      "container_mem_before_mb": 219.4,
+      "container_mem_after_mb": 229.6,
+      "detail": "CSV exceeds maximum row limit of 5000"
+    }
+  ]
+}

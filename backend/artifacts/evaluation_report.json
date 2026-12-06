@@ -54,16 +54,16 @@
     },
     "hybrid_engine": {
       "threshold": 60.0,
-      "precision": 0.9474,
+      "precision": 0.9231,
       "recall": 1.0,
-      "f1": 0.973,
-      "false_positive_rate": 0.0035,
+      "f1": 0.96,
+      "false_positive_rate": 0.0053,
       "roc_auc": 1.0,
-      "pr_auc": 1.0,
+      "pr_auc": 0.9992,
       "confusion_matrix": {
         "tp": 36,
-        "fp": 2,
-        "tn": 562,
+        "fp": 3,
+        "tn": 561,
         "fn": 0
       }
     }

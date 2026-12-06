@@ -1,0 +1,67 @@
+{
+  "generated_at": "2026-12-06T12:57:21.557Z",
+  "target_url": "http://127.0.0.1:6680/",
+  "console_errors": [
+    "Failed to load resource: net::ERR_FAILED"
+  ],
+  "page_errors": [],
+  "failed_requests_excluding_simulated_abort": [],
+  "checks": [
+    {
+      "test": "A11Y_OVERVIEW",
+      "status": "PASS",
+      "evidence": {
+        "navs": 1,
+        "buttonsWithoutText": 0,
+        "inputsWithoutLabel": 0
+      }
+    },
+    {
+      "test": "VIEWPORT_mobile_375x812",
+      "status": "PASS",
+      "evidence": {
+        "scrollWidth": 375,
+        "innerWidth": 375,
+        "hasOverflow": false
+      }
+    },
+    {
+      "test": "VIEWPORT_tablet_768x1024",
+      "status": "PASS",
+      "evidence": {
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "hasOverflow": false
+      }
+    },
+    {
+      "test": "VIEWPORT_laptop_1366x768",
+      "status": "PASS",
+      "evidence": {
+        "scrollWidth": 1366,
+        "innerWidth": 1366,
+        "hasOverflow": false
+      }
+    },
+    {
+      "test": "VIEWPORT_desktop_1920x1080",
+      "status": "PASS",
+      "evidence": {
+        "scrollWidth": 1920,
+        "innerWidth": 1920,
+        "hasOverflow": false
+      }
+    },
+    {
+      "test": "SESSION_PERSISTENCE_ON_RELOAD",
+      "status": "PASS"
+    },
+    {
+      "test": "API_NETWORK_INTERRUPTION_UI",
+      "status": "PASS",
+      "evidence": {
+        "alert_text": "Failed to fetch"
+      }
+    }
+  ]
+}
