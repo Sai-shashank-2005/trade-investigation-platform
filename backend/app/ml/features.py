@@ -69,12 +69,15 @@ def extract_trade_features(trade: dict[str, Any]) -> TradeFeatures:
     """Extract deterministic, independent ML features for one trade record."""
     quantity = float(trade["quantity"])
     price = float(trade["price"])
-    notional = float(trade.get("notional_value") or (quantity * price))
+    raw_notional = trade.get("notional_value")
+    notional = float(raw_notional if raw_notional is not None else (quantity * price))
+    if not (math.isfinite(quantity) and math.isfinite(price) and math.isfinite(notional)):
+        raise ValueError("Trade quantity, price, and notional_value must be finite")
     ref_price = float(trade.get("reference_price") or price)
     asset_vol = max(float(trade.get("asset_volatility") or 0.015), 0.002)
 
-    price_dev_pct = abs(price - ref_price) / max(ref_price, 1e-6) * 100.0
-    volatility_z = (abs(price - ref_price) / max(ref_price, 1e-6)) / asset_vol
+    price_dev_pct = min(abs(price - ref_price) / max(ref_price, 1e-6) * 100.0, 10_000.0)
+    volatility_z = min((abs(price - ref_price) / max(ref_price, 1e-6)) / asset_vol, 50.0)
 
     ts = parse_timestamp_utc(trade["trade_timestamp"])
     off_hours_score, is_off_hours = compute_off_hours_score(ts)
@@ -102,6 +105,8 @@ def extract_trade_features(trade: dict[str, Any]) -> TradeFeatures:
         "volatility_zscore": round(min(volatility_z, 50.0), 6),
     }
     vector = tuple(values[name] for name in FEATURE_NAMES)
+    if not all(math.isfinite(v) for v in vector):
+        raise ValueError("Computed feature vector contains non-finite values")
     return TradeFeatures(
         vector=vector,
         by_name=values,

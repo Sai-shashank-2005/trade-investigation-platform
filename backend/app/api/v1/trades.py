@@ -10,6 +10,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_analysis_service, require_roles
+from app.core.config import get_settings
 from app.core.security import sanitize_csv_cell
 from app.db.session import get_db
 from app.models.transaction import Transaction
@@ -68,7 +69,22 @@ async def upload_transactions_csv(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Only .csv files are accepted",
         )
-    raw_bytes = await file.read()
+    settings = get_settings()
+    chunks: list[bytes] = []
+    total_read = 0
+    chunk_size = 65_536
+    while True:
+        chunk = await file.read(chunk_size)
+        if not chunk:
+            break
+        total_read += len(chunk)
+        if total_read > settings.max_csv_upload_bytes:
+            raise HTTPException(
+                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                detail=f"CSV exceeds maximum size of {settings.max_csv_upload_bytes} bytes",
+            )
+        chunks.append(chunk)
+    raw_bytes = b"".join(chunks)
     try:
         result = service.ingest_csv_batch(db, raw_bytes, filename=filename, actor=actor)
     except PayloadTooLargeError as exc:

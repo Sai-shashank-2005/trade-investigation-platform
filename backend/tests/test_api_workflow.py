@@ -159,3 +159,46 @@ def test_validation_rejects_bad_csv_and_non_finite_values(test_client: TestClien
         headers=hdr,
     )
     assert missing_cols.status_code == 400
+
+    unknown_header_csv = (
+        "external_trade_id,account_id,symbol,side,quantity,price,trade_timestamp,extra_col\n"
+        "CSV-UNK-1,ACC-1,AAPL,BUY,10,225,2026-05-01T15:00:00Z,\n"
+    )
+    unknown_hdr_resp = test_client.post(
+        "/api/v1/transactions/upload",
+        files={"file": ("unknown_col.csv", unknown_header_csv.encode("utf-8"), "text/csv")},
+        headers=hdr,
+    )
+    assert unknown_hdr_resp.status_code == 400
+    assert "unsupported columns" in unknown_hdr_resp.json()["detail"].lower()
+
+    # Extra unmapped CSV columns must be rejected as row errors, not silently dropped
+    extra_cols_csv = (
+        "external_trade_id,account_id,symbol,side,quantity,price,trade_timestamp\n"
+        "CSV-EXTRA-1,ACC-1,AAPL,BUY,10,225,2026-05-01T15:00:00Z,EXTRA_UNEXPECTED\n"
+    )
+    extra_resp = test_client.post(
+        "/api/v1/transactions/upload",
+        files={"file": ("extra.csv", extra_cols_csv.encode("utf-8"), "text/csv")},
+        headers=hdr,
+    )
+    assert extra_resp.status_code == 201
+    assert extra_resp.json()["inserted_count"] == 0
+    assert extra_resp.json()["failed_count"] == 1
+    assert "extra unexpected columns" in extra_resp.json()["errors"][0]["reason"].lower()
+
+    # Non-finite or absurd notional rejected
+    bad_notional = test_client.post(
+        "/api/v1/live-trades",
+        json={
+            "external_trade_id": "BAD-NOTIONAL",
+            "account_id": "ACC-1",
+            "symbol": "AAPL",
+            "side": "BUY",
+            "quantity": 1e10,
+            "price": 1e8,
+            "trade_timestamp": "2026-05-01T15:00:00Z",
+        },
+        headers=hdr,
+    )
+    assert bad_notional.status_code == 422

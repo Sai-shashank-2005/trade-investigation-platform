@@ -6,7 +6,7 @@ import math
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 def _require_finite(value: float) -> float:
@@ -25,6 +25,7 @@ class LiveTradeRequest(BaseModel):
     side: Literal["BUY", "SELL"]
     quantity: float = Field(gt=0, le=1e11)
     price: float = Field(gt=0, le=1e10)
+    notional_value: float | None = Field(default=None, gt=0, le=1e15)
     reference_price: float | None = Field(default=None, gt=0, le=1e10)
     asset_volatility: float = Field(default=0.015, gt=0.0, le=1.0)
     counterparty: str = Field(default="DIRECT_MARKET", min_length=1, max_length=64)
@@ -48,10 +49,19 @@ class LiveTradeRequest(BaseModel):
     def check_finite(cls, v: float) -> float:
         return _require_finite(v)
 
-    @field_validator("reference_price")
+    @field_validator("reference_price", "notional_value")
     @classmethod
     def check_optional_finite(cls, v: float | None) -> float | None:
         return None if v is None else _require_finite(v)
+
+    @model_validator(mode="after")
+    def validate_notional_bounds(self) -> LiveTradeRequest:
+        computed = (
+            self.notional_value if self.notional_value is not None else self.quantity * self.price
+        )
+        if not math.isfinite(computed) or computed <= 0 or computed > 1e15:
+            raise ValueError("Computed notional_value must be finite and <= 1e15")
+        return self
 
     @field_validator("symbol", "jurisdiction", "external_trade_id", "account_id", "counterparty")
     @classmethod

@@ -30,6 +30,19 @@ REQUIRED_CSV_COLUMNS = {
     "trade_timestamp",
 }
 
+ALLOWED_CSV_COLUMNS = REQUIRED_CSV_COLUMNS | {
+    "notional_value",
+    "reference_price",
+    "asset_volatility",
+    "asset_class",
+    "counterparty",
+    "jurisdiction",
+    "velocity_1h",
+    "order_to_trade_ratio",
+    "counterparty_risk",
+    "self_trade_ratio",
+}
+
 
 class DuplicateTradeError(Exception):
     """Raised when an external_trade_id already exists."""
@@ -151,10 +164,16 @@ class AnalysisService:
         if not reader.fieldnames:
             raise InvalidCsvError("CSV header row is missing")
 
-        normalized_headers = {h.strip() for h in reader.fieldnames if h}
+        if any(h is None or not h.strip() for h in reader.fieldnames):
+            raise InvalidCsvError("CSV header contains an empty column name")
+
+        normalized_headers = {h.strip() for h in reader.fieldnames}
         missing = REQUIRED_CSV_COLUMNS - normalized_headers
         if missing:
             raise InvalidCsvError(f"CSV missing required columns: {', '.join(sorted(missing))}")
+        unknown = normalized_headers - ALLOWED_CSV_COLUMNS
+        if unknown:
+            raise InvalidCsvError(f"CSV contains unsupported columns: {', '.join(sorted(unknown))}")
 
         rows = list(reader)
         if len(rows) > settings.max_csv_rows:
@@ -165,6 +184,17 @@ class AnalysisService:
         skipped_duplicates = 0
 
         for idx, raw_row in enumerate(rows, start=2):
+            if None in raw_row and raw_row[None]:
+                ext_id = str(raw_row.get("external_trade_id") or "").strip() or None
+                errors.append(
+                    BatchRowError(
+                        row_number=idx,
+                        external_trade_id=ext_id,
+                        reason="Row has extra unexpected columns",
+                    )
+                )
+                continue
+
             cleaned: dict[str, Any] = {
                 str(k).strip(): (v.strip() if isinstance(v, str) else v)
                 for k, v in raw_row.items()
@@ -172,6 +202,7 @@ class AnalysisService:
             }
             # Drop empty optional fields so Pydantic defaults apply cleanly
             for opt_key in (
+                "notional_value",
                 "reference_price",
                 "asset_volatility",
                 "asset_class",

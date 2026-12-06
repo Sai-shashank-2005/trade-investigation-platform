@@ -1,10 +1,49 @@
 """Security, RBAC, password hashing, CSV injection, and header tests."""
 
+import pytest
 from fastapi.testclient import TestClient
 
-from app.core.config import get_settings
+from app.core.config import Settings, get_settings
 from app.core.security import hash_password, sanitize_csv_cell, verify_password
 from tests.conftest import login_token
+
+
+def test_production_mode_rejects_default_secrets() -> None:
+    with pytest.raises(ValueError, match="JWT_SECRET_KEY"):
+        Settings(app_env="production", seed_default_users=False)
+
+    with pytest.raises(ValueError, match="default bootstrap passwords"):
+        Settings(
+            app_env="production",
+            jwt_secret_key="a-very-strong-random-production-key-at-least-32-chars",
+            seed_default_users=True,
+        )
+
+    ok_prod = Settings(
+        app_env="production",
+        jwt_secret_key="a-very-strong-random-production-key-at-least-32-chars",
+        seed_default_users=False,
+    )
+    assert ok_prod.app_env == "production"
+
+
+def test_oversized_csv_upload_rejected_413(
+    test_client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings = get_settings()
+    monkeypatch.setattr(settings, "max_csv_upload_bytes", 128)
+    tok = login_token(test_client, "analyst", settings.bootstrap_analyst_password)
+    hdr = {"Authorization": f"Bearer {tok}"}
+
+    big_payload = b"external_trade_id,account_id,symbol,side,quantity,price,trade_timestamp\n" + (
+        b"A,B,C,BUY,1,1,2026-01-01T00:00:00Z\n" * 10
+    )
+    resp = test_client.post(
+        "/api/v1/transactions/upload",
+        files={"file": ("big.csv", big_payload, "text/csv")},
+        headers=hdr,
+    )
+    assert resp.status_code == 413
 
 
 def test_password_hashing_and_verification() -> None:

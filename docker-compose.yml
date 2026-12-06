@@ -10,13 +10,13 @@ services:
       APP_ENV: ${APP_ENV:-production}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       DATABASE_URL: ${DATABASE_URL:-sqlite:////data/sentinel.db}
-      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-trade-sentinel-local-compose-secret-key-change-me}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env or environment}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:6666,http://127.0.0.1:6666}
       MODEL_ARTIFACTS_DIR: /app/artifacts
-      SEED_DEFAULT_USERS: ${SEED_DEFAULT_USERS:-true}
-      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-SentinelAdmin!2026}
-      BOOTSTRAP_ANALYST_PASSWORD: ${BOOTSTRAP_ANALYST_PASSWORD:-SentinelAnalyst!2026}
-      BOOTSTRAP_VIEWER_PASSWORD: ${BOOTSTRAP_VIEWER_PASSWORD:-SentinelViewer!2026}
+      SEED_DEFAULT_USERS: ${SEED_DEFAULT_USERS:-false}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      BOOTSTRAP_ANALYST_PASSWORD: ${BOOTSTRAP_ANALYST_PASSWORD:-}
+      BOOTSTRAP_VIEWER_PASSWORD: ${BOOTSTRAP_VIEWER_PASSWORD:-}
     volumes:
       - sentinel_data:/data
     healthcheck:

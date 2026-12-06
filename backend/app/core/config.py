@@ -1,10 +1,21 @@
 """Application settings via Pydantic BaseSettings."""
 
+from __future__ import annotations
+
 import json
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+INSECURE_DEFAULT_SECRETS = frozenset(
+    {
+        "dev-insecure-local-key-change-before-prod",
+        "change-me-in-production-dev-only-key",
+        "trade-sentinel-local-compose-secret-key-change-me",
+    }
+)
 
 
 class Settings(BaseSettings):
@@ -36,6 +47,23 @@ class Settings(BaseSettings):
     bootstrap_admin_password: str = "SentinelAdmin!2026"
     bootstrap_analyst_password: str = "SentinelAnalyst!2026"
     bootstrap_viewer_password: str = "SentinelViewer!2026"
+
+    @model_validator(mode="after")
+    def validate_production_secrets(self) -> Settings:
+        if self.app_env.strip().lower() == "production":
+            if self.jwt_secret_key in INSECURE_DEFAULT_SECRETS or len(self.jwt_secret_key) < 32:
+                raise ValueError(
+                    "APP_ENV=production requires a strong JWT_SECRET_KEY (>= 32 chars)"
+                )
+            if self.seed_default_users and (
+                self.bootstrap_admin_password == "SentinelAdmin!2026"
+                or self.bootstrap_analyst_password == "SentinelAnalyst!2026"
+                or self.bootstrap_viewer_password == "SentinelViewer!2026"
+            ):
+                raise ValueError(
+                    "APP_ENV=production cannot use default bootstrap passwords when seeding"
+                )
+        return self
 
     @property
     def cors_origin_list(self) -> list[str]:

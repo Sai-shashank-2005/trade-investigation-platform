@@ -9,7 +9,9 @@ Local-first AI-powered trade anomaly detection and investigation platform.
 - **Orchestration & Persistence**: Antigravity (`agy`), `.agents/agents/`, `.agents/skills/`, `AGENTS.md`, GitNexus code intelligence, `tmux` + `.state/task_state.json` recovery scripts
 
 ## Quick Start (Docker Compose)
+Generate a secure gitignored `.env` with cryptographic secrets and start the stack:
 ```bash
+./scripts/init_local_env.sh
 docker compose up -d --build
 ```
 - Frontend Dashboard: `http://localhost:6666`
