@@ -1,0 +1,423 @@
+{
+  "generated_at": "2026-12-06T17:01:54.509148+00:00",
+  "workload": "MixedUser (50% GET /transactions, 20% GET /analytics/overview, 30% POST /live-trades)",
+  "users": 25,
+  "duration_s": 902.79,
+  "total_requests": 61271,
+  "failed_requests": 0,
+  "error_rate_pct": 0.0,
+  "throughput_rps": 67.87,
+  "p50_ms": 310.0,
+  "p95_ms": 670.0,
+  "p99_ms": 760.0,
+  "max_ms": 1118.1068610021612,
+  "endpoints": [
+    {
+      "name": "GET /api/v1/analytics/overview",
+      "requests": 12330,
+      "failures": 0,
+      "rps": 13.71,
+      "p50_ms": 120.0,
+      "p95_ms": 200.0,
+      "p99_ms": 250.0,
+      "max_ms": 472.2367399954237
+    },
+    {
+      "name": "GET /api/v1/transactions",
+      "requests": 30585,
+      "failures": 0,
+      "rps": 34.0,
+      "p50_ms": 530.0,
+      "p95_ms": 710.0,
+      "p99_ms": 790.0,
+      "max_ms": 1118.1068610021612
+    },
+    {
+      "name": "POST /api/v1/live-trades",
+      "requests": 18356,
+      "failures": 0,
+      "rps": 20.4,
+      "p50_ms": 130.0,
+      "p95_ms": 220.0,
+      "p99_ms": 290.0,
+      "max_ms": 781.9910329999402
+    }
+  ],
+  "latency_drift": {
+    "early_third": {
+      "mean_p50_ms": 300.9,
+      "mean_p95_ms": 684.45,
+      "mean_p99_ms": 777.36
+    },
+    "middle_third": {
+      "mean_p50_ms": 303.08,
+      "mean_p95_ms": 659.5,
+      "mean_p99_ms": 738.16
+    },
+    "final_third": {
+      "mean_p50_ms": 301.3,
+      "mean_p95_ms": 654.11,
+      "mean_p99_ms": 728.29
+    }
+  },
+  "resource_stability": {
+    "sample_count": 31,
+    "rss_start_mb": 346.7,
+    "rss_end_mb": 396.1,
+    "rss_peak_mb": 396.3,
+    "rss_growth_mb": 49.4,
+    "cpu_mean_pct": 177.08,
+    "cpu_peak_pct": 243.79,
+    "db_start_mb": 70.602,
+    "db_end_mb": 106.508,
+    "wal_peak_mb": 1236.013,
+    "wal_end_mb": 1236.013,
+    "fds_start": 113,
+    "fds_end": 113,
+    "fds_peak": 138,
+    "backend_lock_or_traceback_errors": 0
+  },
+  "samples": [
+    {
+      "ts": "2026-12-06T16:46:49.260713+00:00",
+      "cpu_pct": 0.21,
+      "rss_mb": 346.7,
+      "mem_raw": "346.7MiB / 15.27GiB",
+      "pids": 36,
+      "open_fds": 113,
+      "db_mb": 70.602,
+      "wal_mb": 28.007,
+      "shm_kb": 64.0
+    },
+    {
+      "ts": "2026-12-06T16:47:20.395051+00:00",
+      "cpu_pct": 181.94,
+      "rss_mb": 353.9,
+      "mem_raw": "353.9MiB / 15.27GiB",
+      "pids": 62,
+      "open_fds": 138,
+      "db_mb": 71.695,
+      "wal_mb": 37.398,
+      "shm_kb": 96.0
+    },
+    {
+      "ts": "2026-12-06T16:47:51.523051+00:00",
+      "cpu_pct": 167.19,
+      "rss_mb": 353.9,
+      "mem_raw": "353.9MiB / 15.27GiB",
+      "pids": 61,
+      "open_fds": 138,
+      "db_mb": 72.84,
+      "wal_mb": 77.832,
+      "shm_kb": 160.0
+    },
+    {
+      "ts": "2026-12-06T16:48:22.658058+00:00",
+      "cpu_pct": 185.99,
+      "rss_mb": 356.7,
+      "mem_raw": "356.7MiB / 15.27GiB",
+      "pids": 61,
+      "open_fds": 138,
+      "db_mb": 74.02,
+      "wal_mb": 117.697,
+      "shm_kb": 256.0
+    },
+    {
+      "ts": "2026-12-06T16:48:53.794516+00:00",
+      "cpu_pct": 194.12,
+      "rss_mb": 357.1,
+      "mem_raw": "357.1MiB / 15.27GiB",
+      "pids": 61,
+      "open_fds": 138,
+      "db_mb": 75.238,
+      "wal_mb": 158.812,
+      "shm_kb": 320.0
+    },
+    {
+      "ts": "2026-12-06T16:49:24.925917+00:00",
+      "cpu_pct": 187.16,
+      "rss_mb": 358.6,
+      "mem_raw": "358.6MiB / 15.27GiB",
+      "pids": 61,
+      "open_fds": 138,
+      "db_mb": 76.469,
+      "wal_mb": 201.168,
+      "shm_kb": 416.0
+    },
+    {
+      "ts": "2026-12-06T16:49:56.056868+00:00",
+      "cpu_pct": 182.21,
+      "rss_mb": 364.6,
+      "mem_raw": "364.6MiB / 15.27GiB",
+      "pids": 60,
+      "open_fds": 138,
+      "db_mb": 77.742,
+      "wal_mb": 245.87,
+      "shm_kb": 512.0
+    },
+    {
+      "ts": "2026-12-06T16:50:27.180862+00:00",
+      "cpu_pct": 186.59,
+      "rss_mb": 365.5,
+      "mem_raw": "365.5MiB / 15.27GiB",
+      "pids": 61,
+      "open_fds": 138,
+      "db_mb": 78.969,
+      "wal_mb": 288.862,
+      "shm_kb": 576.0
+    },
+    {
+      "ts": "2026-12-06T16:50:58.310410+00:00",
+      "cpu_pct": 187.22,
+      "rss_mb": 365.0,
+      "mem_raw": "365MiB / 15.27GiB",
+      "pids": 60,
+      "open_fds": 138,
+      "db_mb": 80.254,
+      "wal_mb": 332.405,
+      "shm_kb": 672.0
+    },
+    {
+      "ts": "2026-12-06T16:51:29.439060+00:00",
+      "cpu_pct": 194.54,
+      "rss_mb": 364.3,
+      "mem_raw": "364.3MiB / 15.27GiB",
+      "pids": 61,
+      "open_fds": 138,
+      "db_mb": 81.516,
+      "wal_mb": 375.048,
+      "shm_kb": 768.0
+    },
+    {
+      "ts": "2026-12-06T16:52:00.570703+00:00",
+      "cpu_pct": 198.64,
+      "rss_mb": 364.3,
+      "mem_raw": "364.3MiB / 15.27GiB",
+      "pids": 61,
+      "open_fds": 138,
+      "db_mb": 82.738,
+      "wal_mb": 416.999,
+      "shm_kb": 832.0
+    },
+    {
+      "ts": "2026-12-06T16:52:31.707929+00:00",
+      "cpu_pct": 196.6,
+      "rss_mb": 368.5,
+      "mem_raw": "368.5MiB / 15.27GiB",
+      "pids": 61,
+      "open_fds": 138,
+      "db_mb": 83.977,
+      "wal_mb": 460.122,
+      "shm_kb": 928.0
+    },
+    {
+      "ts": "2026-12-06T16:53:02.841935+00:00",
+      "cpu_pct": 243.79,
+      "rss_mb": 368.4,
+      "mem_raw": "368.4MiB / 15.27GiB",
+      "pids": 61,
+      "open_fds": 138,
+      "db_mb": 85.246,
+      "wal_mb": 503.437,
+      "shm_kb": 1024.0
+    },
+    {
+      "ts": "2026-12-06T16:53:33.976331+00:00",
+      "cpu_pct": 224.63,
+      "rss_mb": 379.2,
+      "mem_raw": "379.2MiB / 15.27GiB",
+      "pids": 62,
+      "open_fds": 138,
+      "db_mb": 86.57,
+      "wal_mb": 548.303,
+      "shm_kb": 1120.0
+    },
+    {
+      "ts": "2026-12-06T16:54:05.108354+00:00",
+      "cpu_pct": 196.26,
+      "rss_mb": 366.0,
+      "mem_raw": "366MiB / 15.27GiB",
+      "pids": 61,
+      "open_fds": 138,
+      "db_mb": 87.762,
+      "wal_mb": 589.469,
+      "shm_kb": 1184.0
+    },
+    {
+      "ts": "2026-12-06T16:54:36.235274+00:00",
+      "cpu_pct": 193.11,
+      "rss_mb": 367.9,
+      "mem_raw": "367.9MiB / 15.27GiB",
+      "pids": 60,
+      "open_fds": 138,
+      "db_mb": 89.027,
+      "wal_mb": 632.886,
+      "shm_kb": 1280.0
+    },
+    {
+      "ts": "2026-12-06T16:55:07.364421+00:00",
+      "cpu_pct": 193.98,
+      "rss_mb": 370.2,
+      "mem_raw": "370.2MiB / 15.27GiB",
+      "pids": 61,
+      "open_fds": 138,
+      "db_mb": 90.289,
+      "wal_mb": 677.623,
+      "shm_kb": 1376.0
+    },
+    {
+      "ts": "2026-12-06T16:55:38.498823+00:00",
+      "cpu_pct": 206.09,
+      "rss_mb": 369.8,
+      "mem_raw": "369.8MiB / 15.27GiB",
+      "pids": 61,
+      "open_fds": 138,
+      "db_mb": 91.523,
+      "wal_mb": 719.539,
+      "shm_kb": 1440.0
+    },
+    {
+      "ts": "2026-12-06T16:56:09.627280+00:00",
+      "cpu_pct": 191.86,
+      "rss_mb": 373.0,
+      "mem_raw": "373MiB / 15.27GiB",
+      "pids": 61,
+      "open_fds": 138,
+      "db_mb": 92.746,
+      "wal_mb": 761.447,
+      "shm_kb": 1536.0
+    },
+    {
+      "ts": "2026-12-06T16:56:40.760331+00:00",
+      "cpu_pct": 204.63,
+      "rss_mb": 380.2,
+      "mem_raw": "380.2MiB / 15.27GiB",
+      "pids": 61,
+      "open_fds": 138,
+      "db_mb": 94.086,
+      "wal_mb": 806.86,
+      "shm_kb": 1632.0
+    },
+    {
+      "ts": "2026-12-06T16:57:11.885401+00:00",
+      "cpu_pct": 185.08,
+      "rss_mb": 379.9,
+      "mem_raw": "379.9MiB / 15.27GiB",
+      "pids": 61,
+      "open_fds": 138,
+      "db_mb": 95.406,
+      "wal_mb": 852.407,
+      "shm_kb": 1696.0
+    },
+    {
+      "ts": "2026-12-06T16:57:43.017498+00:00",
+      "cpu_pct": 195.57,
+      "rss_mb": 383.7,
+      "mem_raw": "383.7MiB / 15.27GiB",
+      "pids": 61,
+      "open_fds": 138,
+      "db_mb": 96.633,
+      "wal_mb": 893.899,
+      "shm_kb": 1792.0
+    },
+    {
+      "ts": "2026-12-06T16:58:14.143879+00:00",
+      "cpu_pct": 201.11,
+      "rss_mb": 387.1,
+      "mem_raw": "387.1MiB / 15.27GiB",
+      "pids": 60,
+      "open_fds": 138,
+      "db_mb": 97.887,
+      "wal_mb": 937.433,
+      "shm_kb": 1888.0
+    },
+    {
+      "ts": "2026-12-06T16:58:45.275926+00:00",
+      "cpu_pct": 208.24,
+      "rss_mb": 388.2,
+      "mem_raw": "388.2MiB / 15.27GiB",
+      "pids": 61,
+      "open_fds": 138,
+      "db_mb": 99.133,
+      "wal_mb": 980.336,
+      "shm_kb": 1952.0
+    },
+    {
+      "ts": "2026-12-06T16:59:16.406822+00:00",
+      "cpu_pct": 193.86,
+      "rss_mb": 389.1,
+      "mem_raw": "389.1MiB / 15.27GiB",
+      "pids": 61,
+      "open_fds": 138,
+      "db_mb": 100.418,
+      "wal_mb": 1024.904,
+      "shm_kb": 2048.0
+    },
+    {
+      "ts": "2026-12-06T16:59:47.532294+00:00",
+      "cpu_pct": 195.89,
+      "rss_mb": 392.0,
+      "mem_raw": "392MiB / 15.27GiB",
+      "pids": 60,
+      "open_fds": 138,
+      "db_mb": 101.621,
+      "wal_mb": 1066.274,
+      "shm_kb": 2144.0
+    },
+    {
+      "ts": "2026-12-06T17:00:18.660813+00:00",
+      "cpu_pct": 200.38,
+      "rss_mb": 392.8,
+      "mem_raw": "392.8MiB / 15.27GiB",
+      "pids": 61,
+      "open_fds": 138,
+      "db_mb": 102.848,
+      "wal_mb": 1108.956,
+      "shm_kb": 2208.0
+    },
+    {
+      "ts": "2026-12-06T17:00:49.789644+00:00",
+      "cpu_pct": 199.33,
+      "rss_mb": 394.2,
+      "mem_raw": "394.2MiB / 15.27GiB",
+      "pids": 60,
+      "open_fds": 138,
+      "db_mb": 104.125,
+      "wal_mb": 1152.597,
+      "shm_kb": 2304.0
+    },
+    {
+      "ts": "2026-12-06T17:01:20.924654+00:00",
+      "cpu_pct": 192.77,
+      "rss_mb": 396.3,
+      "mem_raw": "396.3MiB / 15.27GiB",
+      "pids": 61,
+      "open_fds": 138,
+      "db_mb": 105.387,
+      "wal_mb": 1196.863,
+      "shm_kb": 2400.0
+    },
+    {
+      "ts": "2026-12-06T17:01:52.055439+00:00",
+      "cpu_pct": 0.22,
+      "rss_mb": 395.8,
+      "mem_raw": "395.8MiB / 15.27GiB",
+      "pids": 62,
+      "open_fds": 113,
+      "db_mb": 106.508,
+      "wal_mb": 1236.013,
+      "shm_kb": 2464.0
+    },
+    {
+      "ts": "2026-12-06T17:01:54.062575+00:00",
+      "cpu_pct": 0.21,
+      "rss_mb": 396.1,
+      "mem_raw": "396.1MiB / 15.27GiB",
+      "pids": 62,
+      "open_fds": 113,
+      "db_mb": 106.508,
+      "wal_mb": 1236.013,
+      "shm_kb": 2464.0
+    }
+  ]
+}

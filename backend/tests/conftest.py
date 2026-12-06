@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from alembic import command
 from app.core.config import get_settings
+from app.core.rate_limit import login_rate_limiter
 from app.db.session import build_engine, get_db
 from app.main import create_app
 from app.services.auth_service import seed_bootstrap_users
@@ -27,6 +28,7 @@ def test_client(
     monkeypatch.setenv("JWT_SECRET_KEY", "pytest-deterministic-jwt-secret-key")
     monkeypatch.setenv("SEED_DEFAULT_USERS", "true")
     get_settings.cache_clear()
+    login_rate_limiter.reset()
 
     alembic_cfg = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
     command.upgrade(alembic_cfg, "head")
@@ -54,6 +56,7 @@ def test_client(
         yield client
 
     engine.dispose()
+    login_rate_limiter.reset()
     get_settings.cache_clear()
 
 

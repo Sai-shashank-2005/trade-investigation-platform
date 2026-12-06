@@ -90,3 +90,65 @@ def test_predict_batch_independent_matches_predict_one() -> None:
     singles = [predictor.predict_one(f) for f in feats]
     batched = predictor.predict_batch_independent(feats)
     assert singles == batched
+
+
+def test_subthreshold_ml_detection_not_suppressed_by_hybrid_scoring() -> None:
+    """High-confidence ML detections must not be suppressed when rule_score is 0 or minor."""
+    predictor = ModelPredictor(ARTIFACTS_DIR)
+    engine = RiskEngine()
+
+    subthreshold_structuring = {
+        "external_trade_id": "REG-STRUCT-01",
+        "account_id": "ACC-1050",
+        "symbol": "AAPL",
+        "asset_class": "EQUITY",
+        "side": "BUY",
+        "quantity": 100.0,
+        "price": 225.0,
+        "reference_price": 224.5,
+        "asset_volatility": 0.012,
+        "jurisdiction": "HK",
+        "trade_timestamp": "2026-03-10T14:00:00Z",
+        "velocity_1h": 11,
+        "order_to_trade_ratio": 9.5,
+        "counterparty_risk": 0.62,
+        "self_trade_ratio": 0.34,
+    }
+    feats = extract_trade_features(subthreshold_structuring)
+    ml_pred = predictor.predict_one(feats)
+    risk = engine.evaluate(feats, ml_pred)
+
+    assert ml_pred.ml_score >= 65.0
+    assert risk.rule_score == 0.0
+    assert risk.hybrid_score >= 60.0
+    assert risk.is_anomaly is True
+    assert risk.risk_level in {"HIGH", "CRITICAL"}
+    assert risk.explanations["scoring_policy"] == "ml_floor_preserved"
+
+
+def test_hybrid_false_positive_guard_on_normal_crypto_and_institutional_block() -> None:
+    """Legitimate crypto off-hours or single-rule institutional blocks stay below anomaly cutoff."""
+    predictor = ModelPredictor(ARTIFACTS_DIR)
+    engine = RiskEngine()
+
+    normal_crypto = {
+        "external_trade_id": "NORM-CRYPTO-01",
+        "account_id": "ACC-1100",
+        "symbol": "BTC-USD",
+        "asset_class": "CRYPTO",
+        "side": "BUY",
+        "quantity": 0.25,
+        "price": 95000.0,
+        "reference_price": 94950.0,
+        "asset_volatility": 0.025,
+        "jurisdiction": "US",
+        "trade_timestamp": "2026-03-10T02:00:00Z",
+        "velocity_1h": 3,
+        "order_to_trade_ratio": 2.1,
+        "counterparty_risk": 0.14,
+        "self_trade_ratio": 0.02,
+    }
+    f_crypto = extract_trade_features(normal_crypto)
+    r_crypto = engine.evaluate(f_crypto, predictor.predict_one(f_crypto))
+    assert r_crypto.is_anomaly is False
+    assert r_crypto.risk_level in {"LOW", "MEDIUM"}

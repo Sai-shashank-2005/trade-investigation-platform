@@ -20,10 +20,15 @@ class ConflictError(Exception):
     """Raised when username or email already exists."""
 
 
+_DUMMY_PASSWORD_HASH = hash_password("Sentinel-Constant-Time-Dummy-Check")
+
+
 def authenticate_user(db: Session, username: str, password: str) -> tuple[str, User]:
     """Verify credentials and return (jwt_token, user)."""
     user = db.scalar(select(User).where(User.username == username.strip()))
-    if not user or not user.is_active or not verify_password(password, user.hashed_password):
+    candidate_hash = user.hashed_password if user else _DUMMY_PASSWORD_HASH
+    password_ok = verify_password(password, candidate_hash)
+    if not user or not user.is_active or not password_ok:
         raise AuthError("Invalid username or password")
     token = create_access_token(user_id=user.id, username=user.username, role=user.role)
     record_audit_event(db, user, "USER_LOGIN", "user", str(user.id), {"role": user.role})

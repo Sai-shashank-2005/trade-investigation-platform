@@ -39,6 +39,7 @@ def build_engine(database_url: str | None = None) -> Engine:
             cursor.execute("PRAGMA synchronous=NORMAL;")
             cursor.execute("PRAGMA foreign_keys=ON;")
             cursor.execute("PRAGMA busy_timeout=15000;")
+            cursor.execute("PRAGMA journal_size_limit=67108864;")
             cursor.close()
 
     return engine

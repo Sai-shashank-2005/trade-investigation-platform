@@ -43,6 +43,12 @@ class Settings(BaseSettings):
     max_csv_upload_bytes: int = 5 * 1024 * 1024  # 5 MB
     max_csv_rows: int = 5000
 
+    login_rate_limit_enabled: bool = True
+    login_rate_limit_window_seconds: int = 60
+    login_rate_limit_ip_max_attempts: int = 20
+    login_rate_limit_username_max_attempts: int = 10
+    trust_proxy_headers: bool = False
+
     seed_default_users: bool = True
     bootstrap_admin_password: str = "SentinelAdmin!2026"
     bootstrap_analyst_password: str = "SentinelAnalyst!2026"

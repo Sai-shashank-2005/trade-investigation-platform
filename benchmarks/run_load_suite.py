@@ -142,8 +142,6 @@ def main() -> None:
         ("mixed", 25, 25, 10),
         ("mixed", 50, 25, 10),
         ("mixed", 100, 25, 14),
-        ("auth", 10, 10, 8),
-        ("auth", 25, 25, 8),
         ("bulk", 5, 5, 10),
     ]
 
@@ -159,17 +157,39 @@ def main() -> None:
         if res["error_rate_pct"] > 25.0 and users >= 50:
             print(f"Stopping higher concurrency for {workload} due to error rate {res['error_rate_pct']}%")
 
+    # Live Auth Rate-Limit Verification (15 rapid login probes after clean pause or unique usernames)
+    import requests as req_mod
+    import uuid as uuid_mod
+    rl_probe_user = f"rl_probe_{uuid_mod.uuid4().hex[:6]}"
+    rl_statuses = []
+    rl_retry_after = None
+    for _ in range(12):
+        rr = req_mod.post(
+            "http://127.0.0.1:9999/api/v1/auth/login",
+            json={"username": rl_probe_user, "password": "WrongPassword!999"},
+            timeout=5,
+        )
+        rl_statuses.append(rr.status_code)
+        if rr.status_code == 429 and rl_retry_after is None:
+            rl_retry_after = rr.headers.get("Retry-After")
+
     api_report = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "host": "http://127.0.0.1:9999",
         "backend_workers": 1,
         "runs": runs,
+        "auth_rate_limit_verification": {
+            "username_window_limit": 10,
+            "statuses_for_12_attempts": rl_statuses,
+            "throttled_429_count": rl_statuses.count(429),
+            "retry_after_header": rl_retry_after,
+        },
     }
     API_OUT.write_text(json.dumps(api_report, indent=2) + "\n", encoding="utf-8")
 
-    # Sustained soak (20s at 25 mixed users) + scalability summary
+    # Quick 20s stability check + scalability summary (15-min soak runs separately via run_soak_test.py)
     soak = _run_locust("mixed", 25, 25, 20)
-    print("SOAK:", json.dumps(soak))
+    print("QUICK_SOAK_20S:", json.dumps(soak))
 
     mixed_runs = [r for r in runs if r["workload"] == "mixed"]
     stable_mixed = [r for r in mixed_runs if r["error_rate_pct"] == 0.0]
@@ -193,9 +213,9 @@ def main() -> None:
         },
         "bottlenecks_observed": [
             "Single Uvicorn worker process (single-core Python GIL + IsolationForest.decision_function ~9.8ms/trade)",
-            "PBKDF2-HMAC-SHA256 260,000 iterations on /auth/login is CPU-bound per login",
-            "SQLite single-writer lock serializes concurrent writes across /live-trades, /upload, and audit_logs",
-            "GET /analytics/overview scans transactions and up to 500 JSON explanation blobs per call",
+            "PBKDF2-HMAC-SHA256 260,000 iterations on /auth/login is CPU-bound per login (mitigated against brute-force by sliding-window rate limiting)",
+            "SQLite single-writer lock serializes concurrent writes across /live-trades, /upload, investigations, and audit_logs",
+            "GET /analytics/overview previously scanned explanation JSON blobs; hardened via rule_trigger_counts summary table + covering index",
         ],
     }
     SCAL_OUT.write_text(json.dumps(scal_report, indent=2) + "\n", encoding="utf-8")

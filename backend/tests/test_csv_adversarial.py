@@ -139,3 +139,21 @@ def test_concurrent_csv_uploads(test_client: TestClient) -> None:
     lst = test_client.get("/api/v1/transactions", headers={"Authorization": f"Bearer {tok}"})
     assert lst.status_code == 200
     assert lst.json()["total"] == 60
+
+
+def test_csv_over_5000_rows_rejected_413(test_client: TestClient) -> None:
+    """Uploads exceeding MAX_CSV_ROWS (5000) under 5MB byte limit must return HTTP 413."""
+    settings = get_settings()
+    tok = login_token(test_client, "analyst", settings.bootstrap_analyst_password)
+
+    header = "external_trade_id,account_id,symbol,side,quantity,price,trade_timestamp\n"
+    rows = [
+        f"R{i},A1,AAPL,BUY,1,225,2026-06-01T15:00:00Z"
+        for i in range(settings.max_csv_rows + 1)
+    ]
+    payload = (header + "\n".join(rows) + "\n").encode("utf-8")
+    assert len(payload) < settings.max_csv_upload_bytes
+
+    resp = _upload(test_client, tok, "over_5000.csv", payload)
+    assert resp.status_code == 413
+    assert "5000" in resp.json()["detail"]

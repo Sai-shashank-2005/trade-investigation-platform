@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import csv
 import io
+from collections import Counter
 from typing import Any
 
 from pydantic import ValidationError
-from sqlalchemy import desc, func, select
+from sqlalchemy import desc, func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -62,6 +63,26 @@ class AnalysisService:
     def __init__(self, predictor: ModelPredictor, risk_engine: RiskEngine | None = None) -> None:
         self.predictor = predictor
         self.risk_engine = risk_engine or RiskEngine()
+
+    @staticmethod
+    def _increment_rule_counts(db: Session, transactions: list[Transaction]) -> None:
+        counts: Counter[str] = Counter()
+        for txn in transactions:
+            for rule in txn.explanations_json.get("triggered_rules", []):
+                raw_code = str(rule.get("code") or "").strip()[:64]
+                if raw_code:
+                    counts[raw_code] += 1
+        if not counts:
+            return
+        db.execute(
+            text(
+                "INSERT INTO rule_trigger_counts (rule_code, trigger_count) "
+                "VALUES (:code, :delta) "
+                "ON CONFLICT (rule_code) DO UPDATE SET "
+                "trigger_count = rule_trigger_counts.trigger_count + excluded.trigger_count"
+            ),
+            [{"code": code, "delta": int(delta)} for code, delta in counts.items()],
+        )
 
     def _build_transaction_model(
         self,
@@ -123,6 +144,7 @@ class AnalysisService:
                 f"Trade '{payload.external_trade_id}' already exists"
             ) from exc
 
+        self._increment_rule_counts(db, [txn])
         record_audit_event(
             db,
             actor,
@@ -272,6 +294,7 @@ class AnalysisService:
                     )
                 )
 
+        self._increment_rule_counts(db, inserted)
         record_audit_event(
             db,
             actor,

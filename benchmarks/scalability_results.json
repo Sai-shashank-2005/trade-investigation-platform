@@ -1,53 +1,53 @@
 {
-  "generated_at": "2026-12-06T13:16:03.031284+00:00",
+  "generated_at": "2026-12-06T16:46:16.073882+00:00",
   "verified_capacity": {
     "single_uvicorn_worker_max_zero_error_users_mixed": 100,
-    "max_verified_zero_error_mixed_rps": 37.1,
-    "max_verified_read_rps": 63.29,
-    "max_verified_write_tps": 30.8,
+    "max_verified_zero_error_mixed_rps": 65.99,
+    "max_verified_read_rps": 105.84,
+    "max_verified_write_tps": 36.69,
     "soak_25_users_20s": {
       "workload": "mixed",
       "users": 25,
-      "duration_s": 20.46,
-      "requests": 708,
+      "duration_s": 20.31,
+      "requests": 1237,
       "failures": 0,
       "error_rate_pct": 0.0,
-      "successful_rps": 34.6,
-      "p50_ms": 490.0,
-      "p95_ms": 1800.0,
-      "p99_ms": 1900.0,
-      "max_ms": 2210.3127089976624,
+      "successful_rps": 60.9,
+      "p50_ms": 250.0,
+      "p95_ms": 750.0,
+      "p99_ms": 860.0,
+      "max_ms": 972.8377709980123,
       "container_stats": {
-        "cpu_pct": "48.92%",
-        "mem_usage": "378.5MiB / 15.27GiB"
+        "cpu_pct": "0.21%",
+        "mem_usage": "350.3MiB / 15.27GiB"
       },
       "exit_code": 0,
       "endpoints": [
         {
           "name": "GET /api/v1/analytics/overview",
-          "requests": 138,
+          "requests": 259,
           "failures": 0,
-          "rps": 6.99,
-          "p50_ms": 1600.0,
-          "p95_ms": 1900.0,
-          "p99_ms": 2100.0
+          "rps": 13.05,
+          "p50_ms": 130.0,
+          "p95_ms": 220.0,
+          "p99_ms": 350.0
         },
         {
           "name": "GET /api/v1/transactions",
-          "requests": 370,
+          "requests": 590,
           "failures": 0,
-          "rps": 18.74,
-          "p50_ms": 520.0,
-          "p95_ms": 760.0,
-          "p99_ms": 920.0
+          "rps": 29.74,
+          "p50_ms": 600.0,
+          "p95_ms": 810.0,
+          "p99_ms": 890.0
         },
         {
           "name": "POST /api/v1/live-trades",
-          "requests": 200,
+          "requests": 388,
           "failures": 0,
-          "rps": 10.13,
-          "p50_ms": 130.0,
-          "p95_ms": 290.0,
+          "rps": 19.56,
+          "p50_ms": 140.0,
+          "p95_ms": 250.0,
           "p99_ms": 360.0
         }
       ]
@@ -55,8 +55,8 @@
   },
   "bottlenecks_observed": [
     "Single Uvicorn worker process (single-core Python GIL + IsolationForest.decision_function ~9.8ms/trade)",
-    "PBKDF2-HMAC-SHA256 260,000 iterations on /auth/login is CPU-bound per login",
-    "SQLite single-writer lock serializes concurrent writes across /live-trades, /upload, and audit_logs",
-    "GET /analytics/overview scans transactions and up to 500 JSON explanation blobs per call"
+    "PBKDF2-HMAC-SHA256 260,000 iterations on /auth/login is CPU-bound per login (mitigated against brute-force by sliding-window rate limiting)",
+    "SQLite single-writer lock serializes concurrent writes across /live-trades, /upload, investigations, and audit_logs",
+    "GET /analytics/overview previously scanned explanation JSON blobs; hardened via rule_trigger_counts summary table + covering index"
   ]
 }

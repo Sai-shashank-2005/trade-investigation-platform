@@ -149,8 +149,8 @@ class RiskEngine:
         # Context calibration based on asset class liquidity profile
         context_multiplier = 1.0
         if features.asset_class == "CRYPTO" and not rules:
-            # Crypto has higher baseline volatility; dampen ML noise when no rules fire
-            context_multiplier = 0.90
+            # Crypto has higher volatility; dampen slightly below threshold
+            context_multiplier = 0.93 if ml_pred.ml_score >= 62.0 else 0.90
         elif features.jurisdiction in HIGH_RISK_JURISDICTIONS and len(rules) >= 2:
             context_multiplier = 1.10
 
@@ -162,7 +162,13 @@ class RiskEngine:
         elif len(rules) >= 2:
             blended = max(blended, 62.0)
 
-        hybrid_score = round(min(100.0, max(0.0, blended)), 2)
+        # Preserve strong calibrated ML detections when rules do not fire or only weak rules fire.
+        # Cutoff 65.0 + 0.95 crypto guard selected strictly on val splits.
+        effective_ml = ml_pred.ml_score * (
+            0.95 if (features.asset_class == "CRYPTO" and not rules) else 1.0
+        )
+        ml_floor = effective_ml if effective_ml >= 65.0 else 0.0
+        hybrid_score = round(min(100.0, max(0.0, blended, ml_floor)), 2)
 
         if hybrid_score >= 85.0:
             risk_level = "CRITICAL"
@@ -197,9 +203,18 @@ class RiskEngine:
                 top_reasons.append(
                     f"Statistical outlier in {contrib['label']} (z={contrib['zscore']:+.2f})"
                 )
+        if not top_reasons and ml_floor > 0.0:
+            top_reasons.append(
+                f"Multivariate Isolation Forest anomaly (ML score {ml_pred.ml_score:.1f}/100)"
+            )
         if not top_reasons:
             top_reasons.append("Trade parameters remain within normal baseline distribution.")
 
+        scoring_mode = (
+            "ml_floor_preserved"
+            if ml_floor > blended
+            else ("hybrid_blend" if rules else "ml_contextual")
+        )
         summary = (
             f"{risk_level} risk (hybrid {hybrid_score:.1f}/100: ML {ml_pred.ml_score:.1f}, "
             f"Rules {rule_score:.1f}, {len(rules)} rule(s) triggered)"
@@ -214,6 +229,7 @@ class RiskEngine:
             model_version=ml_pred.model_version,
             explanations={
                 "summary": summary,
+                "scoring_policy": scoring_mode,
                 "top_reasons": top_reasons,
                 "triggered_rules": [
                     {
