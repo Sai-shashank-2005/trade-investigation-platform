@@ -1,0 +1,71 @@
+{
+  "model_version": "iforest-v1.0.0",
+  "validation": {
+    "sample_count": 600,
+    "anomaly_count": 36,
+    "ml_only": {
+      "threshold": 62.0,
+      "precision": 0.9714,
+      "recall": 0.9444,
+      "f1": 0.9577,
+      "false_positive_rate": 0.0018,
+      "roc_auc": 0.9992,
+      "pr_auc": 0.9899,
+      "confusion_matrix": {
+        "tp": 34,
+        "fp": 1,
+        "tn": 563,
+        "fn": 2
+      }
+    },
+    "hybrid_engine": {
+      "threshold": 60.0,
+      "precision": 0.973,
+      "recall": 1.0,
+      "f1": 0.9863,
+      "false_positive_rate": 0.0018,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "confusion_matrix": {
+        "tp": 36,
+        "fp": 1,
+        "tn": 563,
+        "fn": 0
+      }
+    }
+  },
+  "held_out_test": {
+    "sample_count": 600,
+    "anomaly_count": 36,
+    "ml_only": {
+      "threshold": 62.0,
+      "precision": 0.9714,
+      "recall": 0.9444,
+      "f1": 0.9577,
+      "false_positive_rate": 0.0018,
+      "roc_auc": 0.9996,
+      "pr_auc": 0.9943,
+      "confusion_matrix": {
+        "tp": 34,
+        "fp": 1,
+        "tn": 563,
+        "fn": 2
+      }
+    },
+    "hybrid_engine": {
+      "threshold": 60.0,
+      "precision": 0.9474,
+      "recall": 1.0,
+      "f1": 0.973,
+      "false_positive_rate": 0.0035,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "confusion_matrix": {
+        "tp": 36,
+        "fp": 2,
+        "tn": 562,
+        "fn": 0
+      }
+    }
+  }
+}

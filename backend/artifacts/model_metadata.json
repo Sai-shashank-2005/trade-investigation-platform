@@ -1,0 +1,31 @@
+{
+  "model_version": "iforest-v1.0.0",
+  "trained_at": "2026-12-06T11:43:26.881630+00:00",
+  "seed": 42,
+  "feature_names": [
+    "log_notional",
+    "log_quantity",
+    "price_deviation_pct",
+    "off_hours_score",
+    "velocity_1h",
+    "order_to_trade_ratio",
+    "counterparty_risk",
+    "cross_border_flag",
+    "self_trade_ratio",
+    "volatility_zscore"
+  ],
+  "splits": {
+    "train_count": 1800,
+    "val_count": 600,
+    "test_count": 600
+  },
+  "calibration": {
+    "cal_low": -0.18809457199562818,
+    "cal_mid": -0.0856274082258383,
+    "cal_high": 0.1245350837635454,
+    "ml_anomaly_threshold": 62.0
+  },
+  "val_best_f1_ml_only": 0.9577,
+  "bundle_file": "model_bundle.joblib",
+  "bundle_sha256": "cc563af32669d8ea74940550354cb63ceabf812e085be3f05fbdd13cee04b2e3"
+}
