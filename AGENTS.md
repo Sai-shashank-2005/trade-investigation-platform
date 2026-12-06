@@ -6,7 +6,7 @@ This file is the single authoritative rulebook for **Trade Sentinel AI** (`trade
 - **Local-First Modular Monolith**: FastAPI backend (Python, Pydantic, SQLAlchemy 2.0, Alembic, SQLite with WAL mode) + React/Vite/TypeScript frontend + Docker Compose with persistent volumes.
 - **No Unnecessary Distributed Complexity**: Do not introduce Kubernetes, Kafka, Redis clusters, or extra microservices unless a verified requirement demands them.
 - **Port Contract**:
-  - Frontend: host `6666` -> container `5173`
+  - Frontend: host `6680` -> container `5173`
   - Backend: host `9999` -> container `8000` (Swagger/OpenAPI at `http://localhost:9999/docs`)
 - **AI Integrity**:
   - Offline training only (`train` / `val` / held-out `test` split, zero leakage).

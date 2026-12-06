@@ -16,7 +16,7 @@ def test_health_returns_ok(test_client: TestClient) -> None:
 
 
 def test_cors_origins_parsing() -> None:
-    s1 = Settings(cors_origins="http://localhost:6666, http://127.0.0.1:6666")
-    assert s1.cors_origin_list == ["http://localhost:6666", "http://127.0.0.1:6666"]
-    s2 = Settings(cors_origins='["http://localhost:6666"]')
-    assert s2.cors_origin_list == ["http://localhost:6666"]
+    s1 = Settings(cors_origins="http://localhost:6680, http://127.0.0.1:6680")
+    assert s1.cors_origin_list == ["http://localhost:6680", "http://127.0.0.1:6680"]
+    s2 = Settings(cors_origins='["http://localhost:6680"]')
+    assert s2.cors_origin_list == ["http://localhost:6680"]

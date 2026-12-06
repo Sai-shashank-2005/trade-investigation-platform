@@ -9,6 +9,6 @@ description: >-
 
 ## Steps
 1. Backend gate: run `pytest` covering unit, API, validation, DB persistence, Alembic migrations, auth/RBAC, AI pipeline, security, regression, and `/health`.
-2. Frontend gate: run `tsc --noEmit`, `pnpm build`, component tests, and Playwright E2E tests against the running stack (`http://localhost:6666`).
+2. Frontend gate: run `tsc --noEmit`, `pnpm build`, component tests, and Playwright E2E tests against the running stack (`http://localhost:6680`).
 3. On any failure: capture full error output -> reproduce minimally -> fix root cause -> rerun failed + regression tests (bounded retries).
 4. Never skip or weaken assertions to make a gate pass.

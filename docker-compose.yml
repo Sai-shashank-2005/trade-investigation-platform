@@ -11,7 +11,7 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       DATABASE_URL: ${DATABASE_URL:-sqlite:////data/sentinel.db}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env or environment}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:6666,http://127.0.0.1:6666}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:6680,http://127.0.0.1:6680}
       MODEL_ARTIFACTS_DIR: /app/artifacts
       SEED_DEFAULT_USERS: ${SEED_DEFAULT_USERS:-false}
       BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
@@ -33,7 +33,7 @@ services:
       dockerfile: Dockerfile
     container_name: trade-sentinel-frontend
     ports:
-      - "6666:5173"
+      - "6680:5173"
     depends_on:
       backend:
         condition: service_healthy

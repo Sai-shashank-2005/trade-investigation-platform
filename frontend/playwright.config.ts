@@ -21,12 +21,9 @@ export default defineConfig({
   testDir: "./e2e",
   timeout: 30_000,
   use: {
-    baseURL: "http://127.0.0.1:6666",
+    baseURL: "http://127.0.0.1:6680",
     headless: true,
     viewport: { width: 1280, height: 800 },
-    launchOptions: {
-      args: ["--explicitly-allowed-ports=6666"],
-    },
   },
   reporter: [["list"]],
 });

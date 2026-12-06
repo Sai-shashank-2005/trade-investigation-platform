@@ -37,7 +37,7 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 480
 
-    cors_origins: str = "http://localhost:6666,http://127.0.0.1:6666"
+    cors_origins: str = "http://localhost:6680,http://127.0.0.1:6680"
     model_artifacts_dir: str = str(Path(__file__).resolve().parents[2] / "artifacts")
 
     max_csv_upload_bytes: int = 5 * 1024 * 1024  # 5 MB
