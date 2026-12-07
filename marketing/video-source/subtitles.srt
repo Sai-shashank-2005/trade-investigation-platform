@@ -1,0 +1,23 @@
+1
+00:00:00,600 --> 00:00:03,030
+Every transaction tells a story.
+
+2
+00:00:06,400 --> 00:00:11,062
+When bursts and wash trades converge, some patterns deserve a closer look.
+
+3
+00:00:12,400 --> 00:00:16,630
+Meet Trade Sentinel AI. Built for explainable surveillance.
+
+4
+00:00:18,400 --> 00:00:23,950
+Score every trade statelessly with Isolation Forest models and transparent rules.
+
+5
+00:00:26,400 --> 00:00:32,238
+Turn suspicious activity into structured investigations, evidence, and audit trails.
+
+6
+00:00:35,500 --> 00:00:40,954
+Trade Sentinel AI — See Beyond Transactions. Uncover Hidden Risks.

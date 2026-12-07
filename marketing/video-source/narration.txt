@@ -1,0 +1,20 @@
+# Trade Sentinel AI — Narration Script & Timing Cue Sheet
+# Voice: en-US-AndrewNeural (via edge-tts) · Tone: Confident, Measured, Enterprise Technical
+
+[Scene 1 | 0.5s – 6.0s]
+Every transaction tells a story.
+
+[Scene 2 | 6.4s – 11.8s]
+When bursts and wash trades converge, some patterns deserve a closer look.
+
+[Scene 3 | 12.4s – 17.8s]
+Meet Trade Sentinel AI. Built for explainable surveillance.
+
+[Scene 4 | 18.4s – 25.8s]
+Score every trade statelessly with Isolation Forest models and transparent rules.
+
+[Scene 5 | 26.4s – 34.8s]
+Turn suspicious activity into structured investigations, evidence, and audit trails.
+
+[Scene 6 | 35.5s – 42.6s]
+Trade Sentinel AI. See beyond transactions. Uncover hidden risks.

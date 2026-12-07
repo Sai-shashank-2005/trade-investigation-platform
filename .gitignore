@@ -42,3 +42,9 @@ test-results/
 # Ignore auto-generated assistant duplicates
 CLAUDE.md
 .claude/
+
+# Rendered promotional videos and regenerable media build intermediates
+marketing/videos/*.mp4
+marketing/video-source/assets/
+marketing/video-source/public/
+marketing/video-source/.tmp_capture/
