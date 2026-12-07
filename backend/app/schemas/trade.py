@@ -101,6 +101,9 @@ class TransactionResponse(BaseModel):
     explanations_json: dict[str, Any]
     features_json: dict[str, float]
     source: str
+    is_simulated: bool = False
+    simulation_session_id: str | None = None
+    simulation_scenario: str | None = None
     created_at: datetime
 
 

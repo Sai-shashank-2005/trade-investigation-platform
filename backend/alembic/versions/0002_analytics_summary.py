@@ -37,9 +37,7 @@ def upgrade() -> None:
     # Backfill global rule counts from existing transactions cleanly
     conn = op.get_bind()
     counts: Counter[str] = Counter()
-    rows = conn.execute(
-        sa.text("SELECT explanations_json FROM transactions WHERE rule_score > 0")
-    )
+    rows = conn.execute(sa.text("SELECT explanations_json FROM transactions WHERE rule_score > 0"))
     for (raw_exp,) in rows:
         exp = json.loads(raw_exp) if isinstance(raw_exp, str) else (raw_exp or {})
         for rule in exp.get("triggered_rules", []):
@@ -50,8 +48,7 @@ def upgrade() -> None:
     if counts:
         conn.execute(
             sa.text(
-                "INSERT INTO rule_trigger_counts (rule_code, trigger_count) "
-                "VALUES (:code, :cnt)"
+                "INSERT INTO rule_trigger_counts (rule_code, trigger_count) VALUES (:code, :cnt)"
             ),
             [{"code": code, "cnt": int(cnt)} for code, cnt in counts.items()],
         )

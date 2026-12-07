@@ -37,7 +37,9 @@ def get_analytics_overview(db: Session) -> dict[str, Any]:
             func.count(Transaction.id),
             func.coalesce(func.sum(case((Transaction.is_anomaly.is_(True), 1), else_=0)), 0),
             func.coalesce(func.sum(Transaction.hybrid_score), 0.0),
-        ).group_by(Transaction.risk_level)
+        )
+        .where(Transaction.is_simulated.is_(False))
+        .group_by(Transaction.risk_level)
     ).all()
 
     counts_by_level = {"LOW": 0, "MEDIUM": 0, "HIGH": 0, "CRITICAL": 0}
@@ -56,8 +58,11 @@ def get_analytics_overview(db: Session) -> dict[str, Any]:
 
     open_inv = int(
         db.scalar(
-            select(func.count(Investigation.id)).where(
-                Investigation.status.in_(["open", "in_review", "escalated"])
+            select(func.count(Investigation.id))
+            .join(Transaction, Investigation.transaction_id == Transaction.id)
+            .where(
+                Transaction.is_simulated.is_(False),
+                Investigation.status.in_(["open", "in_review", "escalated"]),
             )
         )
         or 0

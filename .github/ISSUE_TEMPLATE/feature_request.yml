@@ -1,0 +1,19 @@
+name: Feature Request
+description: Propose a focused enhancement to Trade Sentinel AI
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What workflow gap or developer pain point does this address?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Design
+      description: Describe the API, UI, or tooling changes without breaking existing invariants.
+    validations:
+      required: true

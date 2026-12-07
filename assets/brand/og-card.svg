@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none" role="img" aria-label="Trade Sentinel AI Social Preview Card">
+  <defs>
+    <linearGradient id="og-bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090E17" />
+      <stop offset="100%" stop-color="#111927" />
+    </linearGradient>
+    <linearGradient id="og-orange" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EA580C" />
+      <stop offset="100%" stop-color="#FB923C" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#og-bg)" />
+  <!-- Subtle technical grid -->
+  <g stroke="#1E2C42" stroke-width="1" opacity="0.55">
+    <line x1="0" y1="126" x2="1200" y2="126" />
+    <line x1="0" y1="252" x2="1200" y2="252" />
+    <line x1="0" y1="378" x2="1200" y2="378" />
+    <line x1="0" y1="504" x2="1200" y2="504" />
+    <line x1="240" y1="0" x2="240" y2="630" />
+    <line x1="480" y1="0" x2="480" y2="630" />
+    <line x1="720" y1="0" x2="720" y2="630" />
+    <line x1="960" y1="0" x2="960" y2="630" />
+  </g>
+  <!-- Emblem showcase -->
+  <g transform="translate(88, 128) scale(1.32)">
+    <path d="M40 14H88L114 40V88L88 114H40L14 88V40L40 14Z" fill="#172234" stroke="#354A6B" stroke-width="4" />
+    <path d="M44 26H84L102 44V84L84 102H44L26 84V44L44 26Z" stroke="#24334B" stroke-width="2" />
+    <line x1="34" y1="90" x2="94" y2="90" stroke="#60A5FA" stroke-width="3" stroke-linecap="round" opacity="0.65" />
+    <rect x="38" y="68" width="9" height="16" rx="2" fill="#93A6BE" />
+    <rect x="53" y="56" width="9" height="28" rx="2" fill="#EDF3FA" />
+    <path d="M36 60L53 45L67 54L86 35" stroke="url(#og-orange)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="68" y="42" width="9" height="42" rx="2" fill="url(#og-orange)" />
+    <rect x="83" y="50" width="9" height="34" rx="2" fill="#3B82F6" opacity="0.85" />
+    <circle cx="87.5" cy="34.5" r="6.5" fill="#F97316" stroke="#090E17" stroke-width="2.5" />
+  </g>
+  <!-- Title & Descriptor -->
+  <text x="296" y="196" fill="#EDF3FA" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="60" font-weight="800" letter-spacing="-1.4">
+    Trade Sentinel AI
+  </text>
+  <rect x="816" y="152" width="78" height="44" rx="9" fill="#F97316" />
+  <text x="855" y="182" text-anchor="middle" fill="#090E17" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="24" font-weight="800">
+    v1.2
+  </text>
+  <text x="296" y="256" fill="#C4D0E0" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="28" font-weight="500">
+    Explainable Financial Trade Surveillance &amp; Investigation Platform
+  </text>
+  <!-- Pillar Chips -->
+  <g transform="translate(88, 370)">
+    <rect width="320" height="132" rx="12" fill="#172234" stroke="#24334B" stroke-width="1.5" />
+    <text x="24" y="44" fill="#FB923C" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="700">Hybrid Policy D4 Engine</text>
+    <text x="24" y="76" fill="#93A6BE" font-family="Inter, system-ui, sans-serif" font-size="16">Offline Isolation Forest + 8 rules</text>
+    <text x="24" y="102" fill="#93A6BE" font-family="Inter, system-ui, sans-serif" font-size="16">Stateless O(1) scoring &amp; z-scores</text>
+  </g>
+  <g transform="translate(440, 370)">
+    <rect width="320" height="132" rx="12" fill="#172234" stroke="#24334B" stroke-width="1.5" />
+    <text x="24" y="44" fill="#60A5FA" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="700">Interactive Investigation</text>
+    <text x="24" y="76" fill="#93A6BE" font-family="Inter, system-ui, sans-serif" font-size="16">Test Lab CSV packs + SSE Simulator</text>
+    <text x="24" y="102" fill="#93A6BE" font-family="Inter, system-ui, sans-serif" font-size="16">Audit trail &amp; role-based walkthroughs</text>
+  </g>
+  <g transform="translate(792, 370)">
+    <rect width="320" height="132" rx="12" fill="#172234" stroke="#24334B" stroke-width="1.5" />
+    <text x="24" y="44" fill="#4ADE80" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="700">Local-First Modular Stack</text>
+    <text x="24" y="76" fill="#93A6BE" font-family="Inter, system-ui, sans-serif" font-size="16">FastAPI · React 18 · SQLite WAL</text>
+    <text x="24" y="102" fill="#93A6BE" font-family="Inter, system-ui, sans-serif" font-size="16">WCAG 2.2 AA · MIT Open Source</text>
+  </g>
+  <text x="88" y="566" fill="#93A6BE" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="600">
+    github.com/Sai-shashank-2005/trade-investigation-platform
+  </text>
+</svg>

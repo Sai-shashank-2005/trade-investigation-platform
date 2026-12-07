@@ -148,8 +148,7 @@ def test_csv_over_5000_rows_rejected_413(test_client: TestClient) -> None:
 
     header = "external_trade_id,account_id,symbol,side,quantity,price,trade_timestamp\n"
     rows = [
-        f"R{i},A1,AAPL,BUY,1,225,2026-06-01T15:00:00Z"
-        for i in range(settings.max_csv_rows + 1)
+        f"R{i},A1,AAPL,BUY,1,225,2026-06-01T15:00:00Z" for i in range(settings.max_csv_rows + 1)
     ]
     payload = (header + "\n".join(rows) + "\n").encode("utf-8")
     assert len(payload) < settings.max_csv_upload_bytes

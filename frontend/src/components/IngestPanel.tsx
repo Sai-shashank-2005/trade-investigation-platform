@@ -95,7 +95,8 @@ export function IngestPanel({ role, onDataChanged, onInspectTransaction }: Inges
     return (
       <div className="card">
         <div className="alert alert-info">
-          Your role (<strong>{role}</strong>) has read-only permissions. Live ingestion and CSV uploads require an analyst or admin account.
+          Your role (<strong>{role}</strong>) has read-only permissions. Live ingestion and CSV
+          uploads require an analyst or admin account.
         </div>
       </div>
     );
@@ -104,7 +105,15 @@ export function IngestPanel({ role, onDataChanged, onInspectTransaction }: Inges
   return (
     <div className="grid-2">
       <div className="card">
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", marginBottom: "0.75rem" }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: "0.5rem",
+            marginBottom: "0.75rem",
+          }}
+        >
           <h3 style={{ margin: 0 }}>Live Trade Ingestion</h3>
           <div style={{ display: "flex", gap: "0.4rem" }}>
             <button
@@ -272,7 +281,9 @@ export function IngestPanel({ role, onDataChanged, onInspectTransaction }: Inges
           <div className="card" style={{ marginTop: "1rem", background: "var(--surface-2)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <strong>{liveResult.external_trade_id}</strong>
-              <span className={`badge badge-${liveResult.risk_level}`}>{liveResult.risk_level}</span>
+              <span className={`badge badge-${liveResult.risk_level}`}>
+                {liveResult.risk_level}
+              </span>
             </div>
             <p style={{ margin: "0.4rem 0", fontSize: "0.88rem" }}>
               {liveResult.explanations_json.summary}
@@ -291,7 +302,10 @@ export function IngestPanel({ role, onDataChanged, onInspectTransaction }: Inges
       <div className="card">
         <h3>CSV Batch Upload</h3>
         <p style={{ color: "var(--muted)", fontSize: "0.88rem" }}>
-          Upload a CSV containing <code>external_trade_id, account_id, symbol, side, quantity, price, trade_timestamp</code> (and optional risk attributes). Each row is scored independently via the same analysis service.
+          Upload a CSV containing{" "}
+          <code>external_trade_id, account_id, symbol, side, quantity, price, trade_timestamp</code>{" "}
+          (and optional risk attributes). Each row is scored independently via the same analysis
+          service.
         </p>
 
         {csvError && (
@@ -300,7 +314,10 @@ export function IngestPanel({ role, onDataChanged, onInspectTransaction }: Inges
           </div>
         )}
 
-        <form onSubmit={handleCsvUpload} style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
+        <form
+          onSubmit={handleCsvUpload}
+          style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}
+        >
           <div className="field">
             <label htmlFor="csv-upload-input">Select CSV File</label>
             <input
@@ -321,16 +338,33 @@ export function IngestPanel({ role, onDataChanged, onInspectTransaction }: Inges
           <div className="card" style={{ marginTop: "1rem", background: "var(--surface-2)" }}>
             <h4 style={{ marginTop: 0 }}>Batch Result: {csvResult.filename}</h4>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", fontSize: "0.88rem" }}>
-              <span>Rows: <strong>{csvResult.total_rows}</strong></span>
-              <span>Inserted: <strong>{csvResult.inserted_count}</strong></span>
-              <span>Anomalies: <strong>{csvResult.anomaly_count}</strong></span>
-              <span>Duplicates skipped: <strong>{csvResult.skipped_duplicates}</strong></span>
-              <span>Invalid rows: <strong>{csvResult.failed_count}</strong></span>
+              <span>
+                Rows: <strong>{csvResult.total_rows}</strong>
+              </span>
+              <span>
+                Inserted: <strong>{csvResult.inserted_count}</strong>
+              </span>
+              <span>
+                Anomalies: <strong>{csvResult.anomaly_count}</strong>
+              </span>
+              <span>
+                Duplicates skipped: <strong>{csvResult.skipped_duplicates}</strong>
+              </span>
+              <span>
+                Invalid rows: <strong>{csvResult.failed_count}</strong>
+              </span>
             </div>
             {csvResult.errors.length > 0 && (
-              <ul style={{ marginTop: "0.6rem", paddingLeft: "1.2rem", color: "#fca5a5", fontSize: "0.82rem" }}>
-                {csvResult.errors.slice(0, 8).map((err, i) => (
-                  <li key={`${err.row_number}-${i}`}>
+              <ul
+                style={{
+                  marginTop: "0.6rem",
+                  paddingLeft: "1.2rem",
+                  color: "#fca5a5",
+                  fontSize: "0.82rem",
+                }}
+              >
+                {csvResult.errors.slice(0, 8).map((err) => (
+                  <li key={`${err.row_number}-${err.reason}`}>
                     Row {err.row_number} ({err.external_trade_id ?? "unknown"}): {err.reason}
                   </li>
                 ))}

@@ -198,11 +198,10 @@ class RiskEngine:
         ]
 
         top_reasons: list[str] = [r.message for r in rules]
-        for contrib in feature_contributions:
-            if abs(contrib["zscore"]) >= 2.0 and len(top_reasons) < 6:
-                top_reasons.append(
-                    f"Statistical outlier in {contrib['label']} (z={contrib['zscore']:+.2f})"
-                )
+        for name, z in sorted_z[:4]:
+            if abs(z) >= 2.0 and len(top_reasons) < 6:
+                label = FEATURE_LABELS.get(name, name)
+                top_reasons.append(f"Statistical outlier in {label} (z={z:+.2f})")
         if not top_reasons and ml_floor > 0.0:
             top_reasons.append(
                 f"Multivariate Isolation Forest anomaly (ML score {ml_pred.ml_score:.1f}/100)"
