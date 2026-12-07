@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_roles
 from app.db.session import get_db
+from app.models.transaction import Transaction
 from app.models.user import User
 from app.schemas.investigation import (
     InvestigationCreateRequest,
@@ -40,7 +42,24 @@ def get_investigations(
         limit=limit,
         offset=offset,
     )
-    return [InvestigationResponse.model_validate(item) for item in items]
+    txn_ids = list({item.transaction_id for item in items})
+    sim_txn_ids: set[int] = set()
+    if txn_ids:
+        from sqlalchemy import select as sa_select
+
+        sim_txn_ids = set(
+            db.scalars(
+                sa_select(Transaction.id).where(
+                    Transaction.id.in_(txn_ids), Transaction.is_simulated.is_(True)
+                )
+            ).all()
+        )
+    out = []
+    for item in items:
+        resp = InvestigationResponse.model_validate(item)
+        resp.is_simulated = item.transaction_id in sim_txn_ids
+        out.append(resp)
+    return out
 
 
 @router.post("", response_model=InvestigationResponse, status_code=status.HTTP_201_CREATED)
@@ -54,7 +73,11 @@ def post_investigation(
         inv = create_investigation(db, payload, actor=actor)
     except NotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
-    return InvestigationResponse.model_validate(inv)
+    resp = InvestigationResponse.model_validate(inv)
+    resp.is_simulated = bool(
+        db.scalar(select(Transaction.is_simulated).where(Transaction.id == inv.transaction_id))
+    )
+    return resp
 
 
 @router.patch("/{investigation_id}", response_model=InvestigationResponse)
@@ -69,4 +92,8 @@ def patch_investigation(
         inv = update_investigation(db, investigation_id, payload, actor=actor)
     except NotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
-    return InvestigationResponse.model_validate(inv)
+    resp = InvestigationResponse.model_validate(inv)
+    resp.is_simulated = bool(
+        db.scalar(select(Transaction.is_simulated).where(Transaction.id == inv.transaction_id))
+    )
+    return resp

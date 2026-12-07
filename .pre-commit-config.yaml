@@ -1,0 +1,39 @@
+# Pre-commit hooks for Trade Sentinel AI (runs local project tooling cleanly offline)
+# Install once: pip install pre-commit && pre-commit install
+repos:
+  - repo: local
+    hooks:
+      - id: backend-ruff-check
+        name: Backend Ruff Lint
+        entry: bash -c 'cd backend && .venv/bin/ruff check app tests alembic/versions/0002_analytics_summary.py alembic/versions/0003_onboarding_and_sim.py'
+        language: system
+        types: [python]
+        pass_filenames: false
+
+      - id: backend-ruff-format
+        name: Backend Ruff Format Check
+        entry: bash -c 'cd backend && .venv/bin/ruff format --check app tests alembic/versions/0002_analytics_summary.py alembic/versions/0003_onboarding_and_sim.py'
+        language: system
+        types: [python]
+        pass_filenames: false
+
+      - id: backend-mypy
+        name: Backend Mypy Type Check
+        entry: bash -c 'cd backend && .venv/bin/mypy app'
+        language: system
+        types: [python]
+        pass_filenames: false
+
+      - id: frontend-biome-lint
+        name: Frontend Biome Check & Format
+        entry: bash -c 'cd frontend && pnpm lint && pnpm format:check'
+        language: system
+        files: ^frontend/(src|e2e)/
+        pass_filenames: false
+
+      - id: frontend-typecheck
+        name: Frontend TypeScript Type Check
+        entry: bash -c 'cd frontend && pnpm typecheck'
+        language: system
+        files: ^frontend/(src|e2e)/
+        pass_filenames: false

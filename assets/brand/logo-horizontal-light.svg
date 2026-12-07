@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 128" fill="none" role="img" aria-label="Trade Sentinel AI Logo (Light Background)">
+  <defs>
+    <linearGradient id="ts-h-bezel-light" x1="16" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#1E293B" />
+    </linearGradient>
+    <linearGradient id="ts-h-orange-light" x1="36" y1="88" x2="96" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EA580C" />
+      <stop offset="100%" stop-color="#F97316" />
+    </linearGradient>
+  </defs>
+  <rect width="560" height="128" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" />
+  <g transform="translate(18, 14) scale(0.78)">
+    <path d="M40 14H88L114 40V88L88 114H40L14 88V40L40 14Z" fill="url(#ts-h-bezel-light)" stroke="#090E17" stroke-width="3" />
+    <path d="M44 26H84L102 44V84L84 102H44L26 84V44L44 26Z" stroke="#334155" stroke-width="2" />
+    <line x1="34" y1="90" x2="94" y2="90" stroke="#60A5FA" stroke-width="3" stroke-linecap="round" opacity="0.75" />
+    <rect x="38" y="68" width="9" height="16" rx="2" fill="#94A3B8" />
+    <rect x="53" y="56" width="9" height="28" rx="2" fill="#F8FAFC" />
+    <path d="M36 60L53 45L67 54L86 35" stroke="url(#ts-h-orange-light)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="68" y="42" width="9" height="42" rx="2" fill="url(#ts-h-orange-light)" />
+    <rect x="83" y="50" width="9" height="34" rx="2" fill="#3B82F6" opacity="0.9" />
+    <circle cx="87.5" cy="34.5" r="6.5" fill="#F97316" stroke="#0F172A" stroke-width="2.5" />
+  </g>
+  <text x="136" y="61" fill="#0F172A" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="34" font-weight="800" letter-spacing="-0.8">
+    TRADE SENTINEL
+  </text>
+  <rect x="442" y="34" width="54" height="30" rx="7" fill="#EA580C" />
+  <text x="469" y="55" text-anchor="middle" fill="#FFFFFF" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="18" font-weight="800" letter-spacing="0.5">
+    AI
+  </text>
+  <text x="138" y="92" fill="#475569" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="14" font-weight="600" letter-spacing="2.4">
+    EXPLAINABLE SURVEILLANCE ENGINE
+  </text>
+</svg>

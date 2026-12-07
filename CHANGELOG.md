@@ -1,8 +1,36 @@
 # Changelog
 
-All notable engineering milestones, defect remediations, and validation benchmarks for **Trade Sentinel AI**.
+All notable changes to **Trade Sentinel AI** follow [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`).
 
-## [1.0.0] - 2026-12-06 — Hardened Production Release
+> **Release State Note**: `v1.0.0` (`eb6de87`, annotated tag `6cafa9d`) is the latest published Git tag in this repository. Both the `v1.1.0` product transformation and `v1.2.0` branding/DX upgrades are prepared cleanly in the working tree on `feat/v1.2-branding-developer-experience` pending review and tagging.
+
+---
+
+## [1.2.0] - Unreleased (Prepared on `feat/v1.2-branding-developer-experience`)
+
+### Added
+- **Original Brand Identity (`assets/brand/`, `frontend/public/`)**: Designed the geometric **Aperture Pulse Hex** SVG brand system across Dark Slate, Crisp Light, and Monochrome marks (`symbol-*.svg`, `logo-horizontal-*.svg`, `og-card.svg`), PNG exports (`assets/brand/png/`), `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, React [`BrandMark.tsx`](frontend/src/components/BrandMark.tsx), and [`docs/BRAND_GUIDELINES.md`](docs/BRAND_GUIDELINES.md).
+- **Animated Product Demo & CLI Recipe**: Captured a real Playwright walkthrough converted via `ffmpeg` into [`docs/assets/demos/app-walkthrough.webp`](docs/assets/demos/app-walkthrough.webp) (`1.7 MB`) and [`docs/assets/demos/app-walkthrough.gif`](docs/assets/demos/app-walkthrough.gif) (`2.4 MB`), plus [`scripts/record_terminal_demo.sh`](scripts/record_terminal_demo.sh) (`asciinema` + `agg` CLI prerequisites documented honestly).
+- **Developer Tooling & Makefile**: Added `mypy`, `pip-audit`, and Biome (`@biomejs/biome`) cleanly; added `format`, `format-check`, `typecheck`, and `audit` Makefile targets; upgraded Docker builds to copy `pnpm-lock.yaml` (`--frozen-lockfile`); upgraded dev dependencies `pytest` to `>=9.0.3,<10.0.0` (resolving `PYSEC-2026-1845`) and `vitest` to `4.1.12` (resolving all 15 dev-dependency advisories).
+- **GitHub Automation & Community Ecosystem**: Added [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`.github/workflows/codeql.yml`](.github/workflows/codeql.yml), [`.github/dependabot.yml`](.github/dependabot.yml), [`.pre-commit-config.yaml`](.pre-commit-config.yaml), PR/Issue templates, root [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`docs/DEVELOPMENT_GUIDE.md`](docs/DEVELOPMENT_GUIDE.md), [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md), [`docs/RELEASE_PROCESS.md`](docs/RELEASE_PROCESS.md), [`docs/CI_CD.md`](docs/CI_CD.md), [`docs/README_ASSETS.md`](docs/README_ASSETS.md), and [`docs/V1.2.0_IMPLEMENTATION_REPORT.md`](docs/V1.2.0_IMPLEMENTATION_REPORT.md).
+
+### Changed
+- Overhauled [`README.md`](README.md) with adaptive `<picture>` dark/light branding, live walkthrough animation, clear badges, Make reference, benchmarks, AI limitations, and documentation index while keeping [`README_TECHNICAL.md`](README_TECHNICAL.md) intact.
+- Fixed minor static type annotations (`mypy` cleanly across 50 files) and React accessibility/JSX lint issues (`Biome` 0 errors).
+
+---
+
+## [1.1.0] - Unreleased Staging (`feat/enterprise-product-transformation`, Untagged Prerequisite)
+
+### Added
+- **UI/UX Redesign & Accessibility**: Institutional sidebar layout, sticky top bar, Dark Slate & Crisp Light themes, tabular numbers, `?` tooltips, toast notifications, responsive tablet drawer (`<=960px`), stacked mobile cards (`<=640px`, `>=44px` buttons), and `@axe-core/playwright` WCAG 2.2 AA verification (`0` serious/critical violations).
+- **Server-Persisted Role Onboarding**: Alembic `0003_onboarding_and_sim`, `GET/PATCH /api/v1/onboarding/status`, role-specific Welcome modal with Skip/Resume/Replay (`viewer`, `analyst`, `admin`), `driver.js` spotlight walkthroughs, and Overview Getting Started checklist.
+- **Synthetic Test Lab & Isolated Live Simulator**: `GET /api/v1/test-lab/datasets` + `/download` (Datasets `A–E` + Template), client-side pre-upload CSV validation, async SSE `/api/v1/simulator/*` streams (`MAX_GLOBAL_ACTIVE=2`, `MAX_USER_ACTIVE=1`, `MAX_SUBSCRIBERS_PER_SESSION=5`), `Policy D4` sub-threshold ML structuring demo, strict `is_simulated=False` analytics/export/ledger isolation, and safe `DELETE /api/v1/simulator/reset`.
+- **Admin Console & Hardening**: Account roster & user provisioning UI (`AdminPanel.tsx`), loopback-only default Docker port bindings (`127.0.0.1:9999` and `127.0.0.1:6680`), and Nginx SSE `proxy_buffering off`.
+
+---
+
+## [1.0.0] - 2026-12-06 — Hardened Production Release (`tag: v1.0.0` @ `eb6de87`)
 
 ### Fixed & Remediated
 - **Hybrid AI Scoring (`backend/app/services/risk_engine.py`)**: Resolved ML suppression on pure-ML and sub-threshold structuring trades (`Policy D4`: preserves `effective_ml >= 65.0` with `0.95` crypto volatility guard, improving synthetic structuring F1 from `0.6486` to `0.9799`).

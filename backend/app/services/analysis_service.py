@@ -91,6 +91,9 @@ class AnalysisService:
         ml_pred: MLPrediction,
         source: str,
         actor: User | None,
+        is_simulated: bool = False,
+        simulation_session_id: str | None = None,
+        simulation_scenario: str | None = None,
     ) -> Transaction:
         risk = self.risk_engine.evaluate(features, ml_pred)
         ref_price = (
@@ -122,6 +125,9 @@ class AnalysisService:
             explanations_json=risk.explanations,
             features_json=features.by_name,
             source=source,
+            is_simulated=is_simulated,
+            simulation_session_id=simulation_session_id,
+            simulation_scenario=simulation_scenario,
             ingested_by_id=actor.id if actor else None,
         )
 
@@ -130,11 +136,24 @@ class AnalysisService:
         db: Session,
         payload: LiveTradeRequest,
         actor: User | None = None,
+        source: str = "live",
+        is_simulated: bool = False,
+        simulation_session_id: str | None = None,
+        simulation_scenario: str | None = None,
     ) -> Transaction:
         """Analyze and persist a single live trade transaction."""
         features = extract_trade_features(payload.model_dump())
         ml_pred = self.predictor.predict_one(features)
-        txn = self._build_transaction_model(payload, features, ml_pred, source="live", actor=actor)
+        txn = self._build_transaction_model(
+            payload,
+            features,
+            ml_pred,
+            source=source,
+            actor=actor,
+            is_simulated=is_simulated,
+            simulation_session_id=simulation_session_id,
+            simulation_scenario=simulation_scenario,
+        )
         db.add(txn)
         try:
             db.flush()
@@ -144,17 +163,21 @@ class AnalysisService:
                 f"Trade '{payload.external_trade_id}' already exists"
             ) from exc
 
-        self._increment_rule_counts(db, [txn])
+        # Keep production rule counters completely isolated from simulated test traffic
+        if not is_simulated:
+            self._increment_rule_counts(db, [txn])
         record_audit_event(
             db,
             actor,
-            "LIVE_TRADE_INGESTED",
+            "LIVE_SIMULATION_TRADE_INGESTED" if is_simulated else "LIVE_TRADE_INGESTED",
             "transaction",
             str(txn.id),
             {
                 "external_trade_id": txn.external_trade_id,
                 "hybrid_score": txn.hybrid_score,
                 "risk_level": txn.risk_level,
+                "is_simulated": is_simulated,
+                "simulation_session_id": simulation_session_id,
             },
         )
         db.commit()
@@ -167,6 +190,8 @@ class AnalysisService:
         raw_bytes: bytes,
         filename: str,
         actor: User | None = None,
+        is_simulated: bool = False,
+        simulation_session_id: str | None = None,
     ) -> dict[str, Any]:
         """Parse, validate, independently score, and persist a CSV batch of trades."""
         settings = get_settings()
@@ -277,7 +302,14 @@ class AnalysisService:
 
         for (idx, payload, features), ml_pred in zip(validated_items, predictions, strict=True):
             txn = self._build_transaction_model(
-                payload, features, ml_pred, source="csv", actor=actor
+                payload,
+                features,
+                ml_pred,
+                source="simulation" if is_simulated else "csv",
+                actor=actor,
+                is_simulated=is_simulated,
+                simulation_session_id=simulation_session_id,
+                simulation_scenario="test_lab_csv" if is_simulated else None,
             )
             try:
                 with db.begin_nested():
@@ -294,11 +326,12 @@ class AnalysisService:
                     )
                 )
 
-        self._increment_rule_counts(db, inserted)
+        if not is_simulated:
+            self._increment_rule_counts(db, inserted)
         record_audit_event(
             db,
             actor,
-            "CSV_BATCH_UPLOADED",
+            "CSV_SIMULATION_UPLOADED" if is_simulated else "CSV_BATCH_UPLOADED",
             "batch",
             filename,
             {
@@ -306,6 +339,8 @@ class AnalysisService:
                 "inserted_count": len(inserted),
                 "skipped_duplicates": skipped_duplicates,
                 "failed_count": len(errors) - skipped_duplicates,
+                "is_simulated": is_simulated,
+                "simulation_session_id": simulation_session_id,
             },
         )
         db.commit()
@@ -331,11 +366,17 @@ def query_transactions(
     source: str | None = None,
     symbol: str | None = None,
     search: str | None = None,
+    include_simulated: bool = False,
+    simulation_session_id: str | None = None,
     limit: int = 50,
     offset: int = 0,
 ) -> tuple[int, list[Transaction]]:
-    """Filter and paginate analyzed transactions."""
+    """Filter and paginate analyzed transactions (excluding simulated data by default)."""
     filters = []
+    if simulation_session_id:
+        filters.append(Transaction.simulation_session_id == simulation_session_id.strip())
+    elif not include_simulated:
+        filters.append(Transaction.is_simulated.is_(False))
     if risk_level:
         filters.append(Transaction.risk_level == risk_level.upper())
     if is_anomaly is not None:

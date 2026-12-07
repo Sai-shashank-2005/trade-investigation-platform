@@ -1,164 +1,158 @@
-# Trade Sentinel AI
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-horizontal-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/brand/logo-horizontal-light.svg" />
+    <img alt="Trade Sentinel AI — Explainable Surveillance Engine" src="assets/brand/png/logo-horizontal-dark.png" width="540" />
+  </picture>
 
-A beginner-friendly, local-first financial trade surveillance and anomaly investigation web application.
+  <h1>Trade Sentinel AI</h1>
+  <p>
+    <strong>Explainable financial trade surveillance, anomaly investigation, and live simulation — local-first, offline-trained, and ready in two commands.</strong>
+  </p>
 
-> **Looking for deep architectural specs, load benchmarks, and developer commands?** See [README_TECHNICAL.md](README_TECHNICAL.md).
+  <p>
+    <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-F97316.svg?style=flat-square" /></a>
+    <a href="#technology-stack"><img alt="Python 3.12+" src="https://img.shields.io/badge/Python-3.12%2B-3776AB.svg?style=flat-square&logo=python&logoColor=white" /></a>
+    <a href="#technology-stack"><img alt="React 18 + TypeScript" src="https://img.shields.io/badge/Frontend-React%2018%20%7C%20TS-3178C6.svg?style=flat-square&logo=typescript&logoColor=white" /></a>
+    <a href="docs/UX_TEST_REPORT.md"><img alt="Accessibility: WCAG 2.2 AA" src="https://img.shields.io/badge/Accessibility-WCAG%202.2%20AA-166534.svg?style=flat-square" /></a>
+    <a href="benchmarks/zap_report.md"><img alt="OWASP ZAP: 0 FAIL" src="https://img.shields.io/badge/OWASP%20ZAP-0%20FAIL-0F172A.svg?style=flat-square" /></a>
+  </p>
 
----
-
-## 1. What Is Trade Sentinel AI?
-
-**Trade Sentinel AI** is a web application that watches financial trade records (such as stock, cryptocurrency, or foreign-currency orders) and helps human reviewers spot unusual or risky trades quickly.
-
-### A Simple Real-World Example
-Imagine an account that normally buys 50 shares of Apple stock around 2:00 PM at the normal market price. One night at 2:15 AM, that same account sends 28 rapid orders in one hour, cancels most of them, trades heavily with itself, and routes $1.2 million through an offshore jurisdiction at an unusual price.
-
-Even if a busy compliance team receives thousands of trades every hour, **Trade Sentinel AI** checks each trade automatically, assigns a risk score from `0` to `100`, explains *why* the trade looks unusual in plain English, and lets an analyst open an investigation case.
-
-### Who Might Use It?
-- **Compliance and risk analysts** reviewing flagged trades and documenting investigations.
-- **Students and engineers** learning how artificial intelligence (AI) and rule checks work together inside a real full-stack application.
-- **Software teams** exploring explainable anomaly detection running completely locally via Docker without cloud lock-in.
-
----
-
-## 2. Understanding the Problem
-
-Financial firms monitor transactions continuously for several reasons:
-
-- **Unusual trading behavior**: Activity that looks very different from normal market patterns (for example, sudden trade sizes or unusual trading hours).
-- **Transaction monitoring**: Automatically checking incoming trades one by one or in bulk spreadsheets (CSV — *Comma-Separated Values* files) to flag items for review.
-- **Market manipulation**: Attempts to distort prices or fake trading demand (for example, *wash trading*, where the same actor trades with themselves to create fake volume, or *spoofing*, where someone floods orders and cancels them).
-- **Fraud detection**: Identifying unauthorized, deceptive, or policy-violating financial activity.
-- **Investigation**: The human follow-up step where an analyst checks the evidence, adds notes, escalates serious cases, or marks harmless false alarms.
-
-### Suspicious Activity Is Not Confirmed Fraud
-A high risk score does **not** prove a crime or fraud occurred. For example, a legitimate institutional investor might place a very large trade late at night for valid business reasons. Trade Sentinel AI surfaces **suspicious signals** so trained human investigators can review them and decide whether the case is confirmed or a harmless false positive.
+  <p>
+    <a href="#installation--quick-start">Quick Start</a> ·
+    <a href="#live-product-demonstration">Product Demo</a> ·
+    <a href="#system--ai-architecture">Architecture</a> ·
+    <a href="README_TECHNICAL.md">Technical Reference</a> ·
+    <a href="docs/BRAND_GUIDELINES.md">Brand Kit</a>
+  </p>
+</div>
 
 ---
 
-## 3. How Does Trade Sentinel AI Work?
+## Live Product Demonstration
 
-Trade Sentinel AI scores every trade through seven clear steps:
+### Application Walkthrough (Captured Live in Headless Chromium)
 
-```mermaid
-flowchart TD
-    S1["1. Trade Enters System (Live Form, API, or CSV File)"] --> S2["2. Validate Input Data (Format, Numbers, Safety Checks)"]
-    S2 --> S3["3. AI Model Checks Unusual Patterns (Isolation Forest)"]
-    S2 --> S4["4. Deterministic Rules Check Known Red Flags"]
-    S3 --> S5["5. Risk Engine Combines Both Signals Safely"]
-    S4 --> S5
-    S5 --> S6["6. Produce Score (0-100), Risk Level & Plain-English Reasons"]
-    S6 --> S7["7. Save to Database & Show on Investigator Dashboard"]
+![Trade Sentinel AI End-to-End Walkthrough](docs/assets/demos/app-walkthrough.webp)
+
+> Full walkthrough recorded directly against the live Docker Compose stack (`http://127.0.0.1:6680`): masked login, Surveillance Overview KPIs, Test Lab isolated `[SIM]` CSV batch inspection & scoring, Anomaly Detail modal (`RULE_*` + feature z-scores), Investigation Case creation, SSE Live Trade Simulator, safe simulated-only reset, and Dark/Light themes. Fallback GIF: [`app-walkthrough.gif`](docs/assets/demos/app-walkthrough.gif).
+
+### Developer CLI Workflow (`make doctor`, `make status`, `make health`)
+
+<details>
+<summary><strong>Verified terminal session output &amp; Asciinema recording status</strong></summary>
+
+*Note: `asciinema` and `agg` CLI tools are not installed on this build workstation, so no fake `.cast` recording was generated. Contributors with `asciinema` + `agg` can record a `.cast` and rasterize `.gif` cleanly via [`scripts/record_terminal_demo.sh`](scripts/record_terminal_demo.sh). Verbatim verified CLI output from the live stack:*
+
+```text
+$ make doctor
+=== Tooling Diagnostic ===
+git version 2.56.0
+Docker version 29.9.2, build a82e528901
+Docker Compose version 5.6.1
+Python 3.14.8
+uv 0.13.10 (x86_64-unknown-linux-gnu)
+v24.22.3
+9.15.4
+=== Workspace & Env State ===
+.env: present
+backend/.venv: ready (Python 3.12.16)
+frontend/node_modules: ready
+=== Port Listeners (6680 / 9999) ===
+LISTEN 0 4096 127.0.0.1:9999 0.0.0.0:*
+LISTEN 0 4096 127.0.0.1:6680 0.0.0.0:*
+
+$ make health
+{"status":"ok","service":"Trade Sentinel AI","version":"0.1.0","database":"ok","model_loaded":true,"model_version":"iforest-v1.0.0"}
+Frontend http://127.0.0.1:6680/ -> HTTP 200
 ```
 
-1. **Transactions enter the application**: A user submits a single trade in the dashboard, sends JSON data to the Application Programming Interface (API), or uploads a `.csv` spreadsheet with up to `5,000` trades.
-2. **The system validates transaction data**: Before scoring, the backend checks that required fields exist, numbers are finite (rejecting broken text like `NaN` or `Infinity`), file sizes stay under `5 MB`, and CSV headers are valid.
-3. **The AI model looks for unusual patterns**: A pre-trained Machine Learning (ML) model converts each trade into 10 numerical signals and compares how unusual that combination looks compared to normal trades.
-4. **Rule-based checks identify known suspicious behavior**: Eight clear financial rules check specific red flags (such as trade value >= `$1,000,000`, high self-trade ratio, or high-risk jurisdiction).
-5. **The risk engine combines relevant signals**: The system blends the AI score and rule score, applies context adjustments, and ensures strong AI detections are not silenced even if no rule threshold was crossed.
-6. **The system produces a risk assessment**: Every trade receives an ML score, a rule score, a combined hybrid score (`0–100`), a label (`LOW`, `MEDIUM`, `HIGH`, or `CRITICAL`), an anomaly flag (`>= 60.0`), and human-readable reasons.
-7. **Investigators inspect results through the dashboard**: Analysts filter transactions, open explanation popups, create investigation cases, update case statuses, and review audit logs.
+</details>
 
 ---
 
-## 4. Understanding the AI Concepts
+## What Trade Sentinel AI Does
 
-### Machine Learning (ML)
-- **Simple definition**: Software that learns patterns from historical examples instead of following only hand-written `if/else` statements.
-- **How Trade Sentinel AI uses it**: During offline setup, the system trains a model on `1,800` synthetic trade examples so it recognizes what typical trades look like.
-- **Small example**: Just as a bank notices when a card suddenly buys items far outside your normal spending pattern, ML spots unusual combinations of trade size, speed, and price.
+Financial compliance and surveillance teams monitor thousands of stock, cryptocurrency, and FX trades per hour to spot suspicious patterns—such as wash/self-trading, spoofing order bursts, off-market price spikes, offshore routing, and sub-threshold structuring—without relying on opaque "black-box" scores.
 
-### Anomaly Detection
-- **Simple definition**: Finding rare records that stand out from normal data without needing every future fraud trick programmed in advance.
-- **How Trade Sentinel AI uses it**: Instead of memorizing only past attacks, the model measures how "isolated" or unusual each new trade looks relative to normal trading behavior.
-- **Small example**: If 99% of trades happen during normal market hours with low cancellation rates, an off-hours burst stands out immediately as an anomaly.
+**Trade Sentinel AI** evaluates each trade **independently and statelessly** at ingestion time, outputs a calibrated `0–100` hybrid risk score (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`), explains **why** the score fired using deterministic rule tags and feature outlier z-scores, and equips compliance teams with investigation workflows and isolated synthetic simulation sandboxes.
 
-### Isolation Forest
-- **Simple definition**: A popular Machine Learning algorithm that builds many random decision trees to see how quickly a data point gets separated from normal points. Unusual points get separated in very few splits.
-- **How Trade Sentinel AI uses it**: Uses `scikit-learn`'s `IsolationForest` loaded once at backend startup to score each incoming trade independently in about `10 milliseconds`.
-- **Small example**: Picking a bright neon jacket out of a crowd of dark coats takes one glance; picking one coat out of hundreds of identical coats takes many questions.
-
-### Deterministic Rules
-- **Simple definition**: Exact, predictable `if/else` business checks written by humans.
-- **How Trade Sentinel AI uses it**: Runs 8 transparent surveillance rules, including extreme trade value (`>= $1,000,000`), high order-to-trade ratio (`>= 12x`), wash/self-trade ratio (`>= 0.40`), and high-risk jurisdictions (`CAY`, `BVI`, `PAN`, etc.).
-- **Small example**: "If `self_trade_ratio >= 0.40`, raise the `RULE_WASH_TRADE` alert immediately."
-
-### Hybrid Scoring
-- **Simple definition**: Combining Machine Learning flexibility with strict human rules into one final decision.
-- **How Trade Sentinel AI uses it**: Blends ML (`55%`) and rule weights (`45%`), enforces severity floors when multiple rules fire, and protects strong ML detections (`>= 65`) so subtle suspicious patterns just below hard rule cutoffs are still flagged.
-- **Small example**: If an account splits trades cleanly below every rule threshold (`self_trade_ratio = 0.34`, `velocity = 11`, `order_to_trade_ratio = 9.5`), rules score `0`, but hybrid scoring preserves the strong ML score (`81.03`) and still flags the trade.
-
-### Risk Score
-- **Simple definition**: A single number showing how unusual or risky a transaction appears.
-- **How Trade Sentinel AI uses it**: Outputs a `hybrid_score` from `0` to `100` mapped to `LOW` (`< 35`), `MEDIUM` (`35–64.99`), `HIGH` (`65–84.99`), or `CRITICAL` (`>= 85`), marking any score `>= 60` as an anomaly.
-- **Small example**: A routine `50`-share daytime stock trade might score `18` (`LOW`), while an off-hours offshore wash trade scores `88` (`CRITICAL`).
-
-### Explainability
-- **Simple definition**: Showing *why* software made a decision instead of giving only a mysterious number.
-- **How Trade Sentinel AI uses it**: Stores a plain-English summary, every triggered rule name, and the top 4 unusual numeric features (`z-scores`, meaning how far each value is from typical trades).
-- **Small example**: Instead of just saying "Score: 81", the dashboard explains: `"Statistical outlier in Self-trade / wash ratio (+8.12)"` and `"High-risk counterparty/jurisdiction"`.
+> **Suspicious Activity ≠ Confirmed Fraud**: A flagged trade highlights statistical or rule anomalies for **human investigator triage**—never automatic account blocking.
 
 ---
 
-## 5. Application Architecture & Technology Stack
+## Key Capabilities
 
-Trade Sentinel AI is organized into four clear parts:
-
-1. **Frontend (Web Dashboard)**: The screens, charts, forms, and tables you see in your browser.
-2. **Backend (API Server)**: Receives requests from the frontend, checks user permissions, runs validations, and orchestrates scoring and database writes.
-3. **AI Engine**: Extracts 10 numerical trade features, runs the pre-trained `IsolationForest` model, applies deterministic rules, and produces explanations.
-4. **Database**: Stores users, analyzed transactions, investigation cases, rule counters, and audit logs reliably on disk.
-
-| Technology | Simple Explanation | Why It Is Used |
-| :--- | :--- | :--- |
-| **FastAPI** | Python framework for building APIs | Powers the backend web server and interactive `/docs` API page |
-| **React** | JavaScript library for building user interfaces | Renders the dashboard tabs, charts, tables, and detail modals |
-| **TypeScript** | JavaScript with strict type checking | Catches data-shape bugs before code runs in the browser |
-| **SQLite** | Lightweight file-based database (`WAL` mode) | Stores all trades, cases, and logs persistently with zero external database setup |
-| **SQLAlchemy** | Python toolkit for working with databases | Safely reads and writes records using parameterized queries |
-| **Alembic** | Database schema migration tool | Tracks and upgrades database tables and indexes safely over time |
-| **Isolation Forest** | Machine learning anomaly detection algorithm (`scikit-learn`) | Spots unusual combinations of trading features automatically |
-| **Docker** | Container packaging tool (with Nginx + Docker Compose) | Runs the entire frontend, backend, and database consistently with two commands |
+- **Hybrid Explainable Detection (`Policy D4`)**: Combines an offline-trained **Isolation Forest** model (`iforest-v1.0.0`) with **8 deterministic surveillance rules** (`RULE_WASH_TRADE`, `RULE_SPOOFING_OTT`, `RULE_VELOCITY_BURST`, `RULE_PRICE_DEVIATION`, `RULE_EXTREME_NOTIONAL`, `RULE_HIGH_RISK_COUNTERPARTY`, `RULE_OFF_HOURS_BLOCK`, `RULE_CROSS_BORDER_FLOW`) and preserves strong ML signals (`effective_ml >= 65.0`) even when zero rules trigger.
+- **Unified Live & Bulk CSV Ingestion**: Single API trades (`POST /api/v1/live-trades`) and spreadsheets up to `5,000` rows / `5 MB` (`POST /api/v1/transactions/upload`) execute the exact same `AnalysisService` scoring and duplicate-skip pipeline.
+- **Role-Based Onboarding & Guided Tours**: Server-persisted per-user onboarding state (`viewer`, `analyst`, `admin`) with Welcome skip/resume, interactive `driver.js` walkthroughs, and a persistent Getting Started checklist ([`ROLE_BASED_ONBOARDING.md`](docs/ROLE_BASED_ONBOARDING.md)).
+- **Synthetic Test Lab & Schema Inspector**: One-click CSV downloads (`Datasets A–E` + Template), 14-column data dictionary, client pre-upload header/row checks, and opt-in `[SIM]` isolation ([`TEST_LAB.md`](docs/TEST_LAB.md)).
+- **Isolated Live Trade Simulator (SSE)**: Real-time Server-Sent Events streaming across 6 synthetic scenarios (`structuring`, `high_frequency`, `unusual_amounts`, `repeated_patterns`, `mixed`, `normal`), bounded concurrency, and one-click safe `Reset Simulated Data` preserving production records ([`LIVE_SIMULATOR.md`](docs/LIVE_SIMULATOR.md)).
+- **RBAC Investigation Lifecycle & Admin Console**: Case triage (`open` -> `in_review` -> `escalated` -> `resolved_confirmed` / `resolved_false_positive`), inline analyst notes, immutable audit trail, and Admin user provisioning.
+- **Accessible Desktop, Tablet & Mobile UI**: Dark Slate and Crisp Light themes, zero serious/critical `@axe-core/playwright` WCAG 2.2 AA violations, slide-over mobile navigation, and `>= 44px` touch cards ([`DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md), [`MOBILE_ACCESS.md`](docs/MOBILE_ACCESS.md)).
 
 ---
 
-## 6. Implemented Features
+## Application Screenshots
 
-- **Live Transaction Ingestion**: Submit individual trades from the UI or `POST /api/v1/live-trades` and receive instant risk scores and explanations.
-- **CSV Batch Upload & Validation**: Upload `.csv` spreadsheets up to `5 MB` / `5,000` rows, validating encodings, headers, and numeric bounds while skipping duplicate IDs safely.
-- **AI Anomaly Detection & 8 Deterministic Rules**: Combines `IsolationForest` with 8 transparent financial checks.
-- **Hybrid Risk Scoring & Explanations**: Produces combined `0–100` risk scores, severity labels, triggered rules, and feature outlier breakdowns.
-- **Analytics Dashboard**: Displays total trades, anomaly counts, average risk score, risk-level breakdown, and top triggered rules.
-- **Investigation Workflows**: Open cases on flagged trades, assign owners, edit notes, and transition statuses (`open`, `in_review`, `escalated`, `resolved_confirmed`, `resolved_false_positive`).
-- **Authentication & Role-Based Access Control (RBAC)**: Password login with JSON Web Tokens (JWT) and three roles (`viewer` read-only, `analyst` triage/ingest, `admin` user management).
-- **Safe CSV Export & Audit Logs**: Neutralizes dangerous spreadsheet formulas (`=`, `+`, `-`, `@`) on export and logs logins, trade uploads, and case edits.
-
----
-
-## 7. Dashboard Screenshots
-
-| Sign-In Screen & Live Health Indicator | Operational Overview & Rule Charts |
+| Sign-In Experience (`Dark Slate`) | Overview & Onboarding Checklist |
 | :---: | :---: |
-| ![Sign-In Screen](docs/screenshots/01_login.png)<br/>*Verifies backend/AI readiness before signing in.* | ![Analytics Overview](docs/screenshots/02_overview.png)<br/>*Summarizes total transactions, anomalies, and top rules.* |
-| **Live Trade Entry & CSV Batch Upload** | **Explainable Anomaly Detail Modal** |
-| ![Monitor and Upload](docs/screenshots/03_monitor_upload.png)<br/>*Inject single live trades or upload CSV batches.* | ![Anomaly Modal](docs/screenshots/04_anomaly_modal.png)<br/>*Shows ML vs. rule scores, reasons, and feature outliers.* |
-| **Filterable Transaction History** | **Investigation Cases & Audit Log** |
-| ![Transactions](docs/screenshots/05_transactions.png)<br/>*Search and filter transactions by risk, source, or symbol.* | ![Investigations](docs/screenshots/06_investigations.png)<br/>*Manage investigation cases and inspect audit records.* |
+| ![Login Screen](docs/screenshots/ux/01_login.png) | ![Overview Dark](docs/screenshots/ux/04_overview_dark.png) |
+| **Synthetic Test Lab & Schema** | **Isolated Live Simulator (SSE)** |
+| ![Test Lab](docs/screenshots/ux/06_test_lab.png) | ![Live Simulator](docs/screenshots/ux/07_live_simulator.png) |
+| **Admin Console (`Crisp Light`)** | **Mobile Transactions (`390x844`)** |
+| ![Admin Light](docs/screenshots/ux/08_admin_light.png) | ![Mobile Transactions](docs/screenshots/ux/10_mobile_transactions.png) |
 
 ---
 
-## 8. Installation & Quick Start
+## How the Investigation Workflow Works
 
-### Prerequisites (What You Need First)
-To run the full application with Docker (recommended for beginners):
-- **Git** (to download the code)
-- **Docker** and **Docker Compose** (to build and run the isolated containers)
-- **Python `3.12+`**, **Node.js `20+`**, and **pnpm** (needed by `make setup` to install local test/development environments)
-- Free network ports **`6680`** (dashboard) and **`9999`** (backend API)
+1. **Ingest / Simulate**: Submit a trade via `Monitor & Upload`, inspect & upload a synthetic CSV in `Test Lab`, or stream synthetic events in `Live Simulator`.
+2. **Score Statessly**: Backend extracts 10 numeric/temporal features, computes calibrated ML outlier score + deterministic rule triggers + `Policy D4` hybrid blend in `~10–30 ms`.
+3. **Explain**: Click **Inspect** on any trade to view triggered rule weights and top 4 training-baseline z-score deviations (`AnomalyDetailModal`).
+4. **Escalate & Audit**: Open an **Investigation Case**, update statuses and editable notes in `Investigations`, and verify every operator action in the **Audit Trail** (or safely clear `[SIM]` experiments without altering production KPIs).
 
-### Step-by-Step Quick Start
+---
 
+## System & AI Architecture
+
+```mermaid
+flowchart LR
+    Browser["Browser (127.0.0.1:6680 · Dark/Light UI)"] -->|CSP + SSE proxy| Nginx["Nginx 1.27 Alpine (:5173)"]
+    Nginx -->|"/api/* & /health"| API["FastAPI Backend (127.0.0.1:9999 -> :8000)"]
+    API --> Auth["PBKDF2-SHA256 + HS256 JWT + Rate Limiter"]
+    API --> Sim["SimulationManager (Bounded SSE)"]
+    API --> Analysis["Unified AnalysisService"]
+    Sim --> Analysis
+    Analysis --> ML["IsolationForest + Scaler (Stateless O(1))"]
+    Analysis --> Rules["Policy D4 Hybrid Engine (8 Rules)"]
+    API --> DB[("SQLite WAL + Alembic 0003 (/data/sentinel.db)")]
+```
+
+Detailed architectural notes, concurrency boundaries, and entity diagrams live in [`README_TECHNICAL.md`](README_TECHNICAL.md) and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+---
+
+## Technology Stack
+
+| Layer | Technologies | Role |
+| :--- | :--- | :--- |
+| **Backend API** | FastAPI, Python 3.12, Pydantic v2, PyJWT, Uvicorn | Typed REST + SSE endpoints, server RBAC, rate limiting |
+| **AI / Risk Engine** | `scikit-learn` (`IsolationForest`), NumPy, Joblib | Offline-fitted artifact (`iforest-v1.0.0`) + Policy D4 rules |
+| **Database** | SQLAlchemy 2.0, Alembic (`0001`–`0003`), SQLite (`WAL` + `64 MB` journal limit) | Zero-setup durable persistence + covering analytics indexes |
+| **Frontend UI** | React 18, TypeScript (strict), Vite 6, `driver.js`, `motion`, `lucide-react` | Dark/Light themes, guided tours, responsive card/table layouts |
+| **Quality & Security** | Ruff, Mypy, `pip-audit`, Biome, Vitest, Playwright + `@axe-core/playwright`, GitHub Actions, CodeQL | Automated lint, strict types, E2E browser + accessibility gates |
+| **Containers** | Docker, Docker Compose, Nginx `1.27-alpine`, `python:3.12-slim` | Local-first loopback deployment (`127.0.0.1:6680` & `:9999`) |
+
+---
+
+## Installation & Quick Start
+
+### Prerequisites
+- **Git**, **Docker + Docker Compose**, **Python `3.12+`**, **Node.js `20+` / `22+`**, **pnpm `9.x`**
+- Free local ports **`6680`** and **`9999`**
+
+### Launch in Two Commands
 ```bash
 git clone https://github.com/Sai-shashank-2005/trade-investigation-platform.git
 cd trade-investigation-platform
@@ -166,117 +160,121 @@ make setup
 make up
 ```
 
-**What each command does:**
-- `git clone ...` downloads the repository to your machine.
-- `cd trade-investigation-platform` moves into the project folder.
-- `make setup` checks required tools, generates a private `.env` file with random secure passwords (without overwriting if one already exists), installs Python and JavaScript dependencies, and checks the Docker Compose config.
-- `make up` builds the Docker images, runs database migrations automatically, and waits until both containers report healthy status.
-
-### Open the Application
-- **Web Dashboard (Frontend)**: `http://localhost:6680`
-- **Backend API Base / Health**: `http://localhost:9999` (`http://localhost:9999/health`)
-- **Interactive API Docs (Swagger)**: `http://localhost:9999/docs`
-
-*(To view the local demo passwords generated inside your private `.env` file, run `grep '^BOOTSTRAP_.*_PASSWORD=' .env` in your terminal.)*
-
-### Stop the Application Safely
-```bash
-make down
-```
-This stops the containers while **keeping your database volume and `.env` file intact**. Run `make help` to see all available commands (including `make test`, `make lint`, `make health`, and `make logs`).
+- **Dashboard UI**: `http://localhost:6680`
+- **Backend API & Swagger Docs**: `http://localhost:9999` · `http://localhost:9999/docs`
+- **Retrieve local generated passwords**: `grep '^BOOTSTRAP_.*_PASSWORD=' .env`
 
 ---
 
-## 9. Understanding the Project Structure
+## Makefile Command Reference
+
+| Command | Action |
+| :--- | :--- |
+| `make help` | Print categorized command reference |
+| `make setup` | Check tools, generate secure `.env` safely, install backend `.venv` + frontend packages |
+| `make doctor` | Diagnose Docker, Python, `uv`, Node, `pnpm`, `.env`, and port listeners |
+| `make up` / `make down` | Start (build + migrate + wait healthy) or stop containers cleanly (preserves DB volume) |
+| `make health` / `make status` | Check live HTTP 200 health endpoints and Docker container statuses |
+| `make dev` | Run hot-reload FastAPI (`:9999`) + Vite (`:5173`) locally without Docker |
+| `make lint` / `make format-check` | Run Ruff, Mypy, Biome lint/format checks, and `tsc --noEmit` |
+| `make format` | Auto-format Python (`ruff format`) and TypeScript/CSS (`biome format`) |
+| `make test` | Run backend `pytest` (`32` specs) + frontend Vite build + Vitest (`4` specs) |
+| `make test-e2e` | Run Playwright E2E + `@axe-core/playwright` WCAG 2.2 AA audit against `:6680` |
+| `make audit` | Run `pip-audit --skip-editable` and `pnpm audit --audit-level=low` |
+| `make db-current` / `make db-upgrade` | Inspect or upgrade local SQLite Alembic migration head |
+| `make clean` | Safely prune build/test caches (never deletes `.env`, DBs, or Docker volumes) |
+
+---
+
+## Testing Instructions
+
+```bash
+# 1. Static checks, strict types & formatting
+make lint && make format-check
+
+# 2. Backend pytest + Frontend build & Vitest unit suites
+make test
+
+# 3. Full browser E2E + WCAG 2.2 AA audit (requires stack running via `make up`)
+make health && make test-e2e
+```
+
+Verified results on branch `feat/v1.2-branding-developer-experience` are detailed in [`docs/UX_TEST_REPORT.md`](docs/UX_TEST_REPORT.md) and [`docs/V1.2.0_IMPLEMENTATION_REPORT.md`](docs/V1.2.0_IMPLEMENTATION_REPORT.md).
+
+---
+
+## Security Information
+
+- **Auth & Access Control**: `PBKDF2-HMAC-SHA256` (`260k` iterations), equal-work dummy verification, per-IP/per-user rate limiting (`HTTP 429` + `Retry-After`), HS256 JWTs (`APP_ENV=production` default-secret rejection), server-enforced RBAC.
+- **Data & Web Safety**: CSV formula prefix neutralization, strict `5 MB` / `5,000`-row upload caps, `X-Frame-Options: DENY`, strict `script-src 'self'` CSP, and default `127.0.0.1` localhost bindings.
+- **Dependency Audit (`pip-audit` + `pnpm audit`)**: **0 known vulnerabilities** across backend Python dependencies (`pytest 9.2.0` passes `pip-audit --skip-editable`) and **0 known vulnerabilities** across frontend runtime and dev dependencies (`vitest 4.1.12` + `vite 6.4.6` pass `pnpm audit --audit-level=low`). Read [`SECURITY.md`](SECURITY.md) before reporting vulnerabilities.
+
+---
+
+## Performance Benchmarks
+
+| Measurement | Metric / Scope | Verified Result | Source |
+| :--- | :--- | :---: | :--- |
+| **CSV Batch Throughput** | Vectorized `predict_batch_independent` vs. sequential | **6.2x faster** (`3,300` rows/s path) | [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) |
+| **Analytics Overview (50k–61k rows)** | Covering index + `rule_trigger_counts` table | **`28.79 ms` avg** live Docker; **`120.0 ms` p50** at 25 users | [`docs/UX_TEST_REPORT.md`](docs/UX_TEST_REPORT.md) / [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) |
+| **15-Minute Load Soak** | Sustained multi-endpoint load test | **`61,271` requests · `0.0%` errors** | [`benchmarks/soak_results.json`](benchmarks/soak_results.json) |
+| **Onboarding / Test Lab Endpoints** | Live Docker Stack (`61,408` prod rows) | **`4.85 ms`** (`/onboarding/status`), **`4.15 ms`** (`/test-lab/datasets`) | [`docs/UX_TEST_REPORT.md`](docs/UX_TEST_REPORT.md) |
+
+---
+
+## AI Limitations & Evaluation Methodology
+
+| Evaluation Dataset | Precision | Recall | F1 | ROC-AUC | FPR | Notes |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Synthetic Trade Surveillance (`n=600` test)** | `0.9231` | `1.0000` | `0.9600` | `1.0000` | `0.0053` | Disjoint `60/20/20` split (`val` calibrated threshold `62.0`) |
+| **Synthetic Sub-Threshold Structuring** | `—` | `—` | `0.9799` | `—` | `—` | `Policy D4` prevents ML suppression (`RULE_* = 0`) |
+| **Real ULB Credit Card (`OpenML #1597`, zero-shot)** | `1.0000` | `0.1467` | `0.2558` | `0.5778` | `0.0000` | Missing market microstructure features (`Amount` only) |
+| **Real ULB (`OpenML #1597`, native 29-feat re-fit)** | `0.0802` | `0.5600` | `0.1402` | `0.9520` | `0.0085` | Strong ranking (`0.952`), moderate recall (`42/75`) -> triage aid |
+
+> **Honest Limitations**: The shipped artifact (`iforest-v1.0.0`) is fitted on synthetic surveillance data (`6%` anomaly mix). Unsupervised isolation models degrade under domain shift and rare-class real-world streams (`0.13%` base rate in ULB `#1597`, **DbCL v1.0**, Dal Pozzolo et al. 2015), so all detections require analyst verification.
+
+---
+
+## Project Structure
 
 ```text
 trade-investigation-platform/
-├── backend/       # Python FastAPI server, AI model training/inference, database models & tests
-├── frontend/      # React + TypeScript web dashboard, Vite config, Nginx proxy & browser tests
-├── benchmarks/    # Scripts and JSON reports measuring AI accuracy, speed, soak & OWASP ZAP scans
-├── docs/          # Architecture, case study, benchmark compendium, screenshots & release audits
-├── scripts/       # Helper shell/Python scripts (such as secure .env secret generation)
-├── Makefile       # Single-command shortcuts (`make setup`, `make up`, `make test`, `make down`)
-└── docker-compose.yml
+├── assets/brand/          # Original Aperture Pulse Hex SVG logos, PNG exports & OG card
+├── backend/               # FastAPI routers, services, Policy D4 ML engine, Alembic 0001-0003, pytest suite
+├── frontend/              # React 18 TypeScript workspace, Biome config, Vite, Nginx proxy, Playwright E2E
+├── benchmarks/            # AI evaluation, soak, scalability, bulk upload & OWASP ZAP reports
+├── docs/                  # Brand kit, onboarding/simulator guides, screenshots, demos & implementation reports
+├── scripts/               # Env bootstrap (`init_local_env.sh`), checkpoint & terminal recording helpers
+├── .github/               # Actions CI (`ci.yml`), `codeql.yml`, `dependabot.yml`, PR & Issue templates
+├── .pre-commit-config.yaml
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── SECURITY.md
+├── Makefile
+├── docker-compose.yml
+├── README.md
+└── README_TECHNICAL.md    # Complete v1.0.0 technical specification & architecture compendium
 ```
 
-- **`backend/`**: Contains the API routes (`app/api/`), business logic and hybrid risk engine (`app/services/`), ML training/prediction (`app/ml/`), pre-trained artifacts (`artifacts/`), database migrations (`alembic/`), and automated tests (`tests/`).
-- **`frontend/`**: Contains the React TypeScript user interface (`src/`), Nginx production web server config (`nginx.conf`), unit tests (`Vitest`), and browser end-to-end tests (`Playwright`).
-- **`benchmarks/`**: Contains reproducible Python scripts and raw results for model evaluation, CSV upload speedups, 15-minute load soak testing, real-world dataset evaluation, and OWASP ZAP security scans.
-- **`docs/`**: Contains deep-dive guides, screenshots, and audit reports.
-- **`scripts/`**: Contains [`init_local_env.sh`](scripts/init_local_env.sh) and checkpoint utilities.
+---
+
+## Contributing
+
+Contributions are welcome! Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`docs/DEVELOPMENT_GUIDE.md`](docs/DEVELOPMENT_GUIDE.md), follow Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`), and ensure `make lint`, `make format-check`, and `make test` pass before opening a pull request.
 
 ---
 
-## 10. Understanding the Results
+## License
 
-### Plain-English Guide to Evaluation Metrics
-Suppose we test the system on `100` trades where `10` are real anomalies and `90` are normal:
-- **Precision** (*"When it raises an alarm, how often is it right?"*): If it flags `10` trades and `9` are truly anomalous, Precision is `90%`.
-- **Recall** (*"Out of all real anomalies, how many did it catch?"*): If there were `10` anomalies and it caught `9`, Recall is `90%`.
-- **F1 Score**: A single balance between Precision and Recall (`0.0` to `1.0`, higher is better).
-- **False-Positive Rate (FPR)**: The share of normal trades wrongly flagged as suspicious (for example, `1` normal trade flagged out of `90` = `1.1%` FPR).
-- **ROC-AUC** (*Area Under the Receiver Operating Characteristic Curve*): Measures how well risk scores rank true anomalies higher than normal trades (`0.5` = random guessing, `1.0` = perfect ranking).
-
-### Benchmark Results (Synthetic vs. Real-World)
-
-| Benchmark Dataset | Scope & Conditions | Precision | Recall | F1 Score | ROC-AUC | False-Positive Rate |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Synthetic Trade Surveillance** (`n = 600` test, `36` anomalies, `6%` rate) | Generated synthetic trading patterns matching the app's 10 features | `0.9231` | `1.0000` | `0.9600` | `1.0000` | `0.0053` |
-| **Synthetic Sub-Threshold Structuring** | Subtle multi-signal test just below fixed rule cutoffs | `—` | `—` | `0.9799` | `—` | `—` |
-| **Real-World ULB Credit Card (`OpenML #1597`) — Zero-Shot Pretrained Model** | Mapped `Amount` only (`10,000` test rows, missing trade fields & card `V1..V28` features) | `1.0000` | **`0.1467`** | `0.2558` | `0.5778` | `0.0000` |
-| **Real-World ULB Credit Card (`OpenML #1597`) — Native 29-Feature Isolation Forest** | Re-fitted chronologically on real card `V1..V28` + `Amount` (`56,962` test rows, `75` frauds = `0.13%` rate) | `0.0802` | **`0.5600`** | `0.1402` | **`0.9520`** | `0.0085` |
-
-### Why Synthetic Scores Do Not Guarantee Real-World Performance
-- Synthetic data is clean, balanced (`6%` anomalies), and generated to mirror known manipulation scenarios. Real-world financial data is noisy, shifts over time, and has extreme rarity (`0.13%` fraud in the held-out ULB split).
-- **Important Recall Limitation**: As shown above, when the pretrained market-surveillance model was tested zero-shot on credit-card logs lacking market-microstructure signals, recall dropped to `14.67%` (`ROC-AUC 0.5778`). Even when re-fitted natively on the real ULB dataset's 29 features without seeing fraud labels, the unsupervised Isolation Forest ranked frauds well (`0.9520` ROC-AUC) **but caught `56.0%` of frauds (`42 / 75`) at `8.02%` precision** (`0.85%` FPR)—making it useful as a **first-stage triage queue** for human analysts rather than an automated block/approve engine.
-- **License & Attribution**: Real-world experiments used the publicly available *Credit Card Fraud Detection* dataset (`MLG-ULB & Worldline`, OpenML `#1597`, **Database Contents License DbCL v1.0**, Dal Pozzolo et al., CIDM IEEE 2015), cached outside Git under `.state/`.
+Released under the [MIT License](LICENSE). Third-party real-world evaluation references the *Credit Card Fraud Detection* dataset (`OpenML #1597`, MLG-ULB & Worldline, DbCL v1.0).
 
 ---
 
-## 11. Security & Reliability
+## Support & Documentation Index
 
-- **Login Rate Limiting**: Limits repeated login attempts per IP address (`20` per `60s`) and per username (`10` per `60s`), returning `HTTP 429` with a `Retry-After` header, while executing equal password-hashing work on missing usernames to reduce username guessing.
-- **Password & Token Security**: Hashes passwords with `PBKDF2-HMAC-SHA256` (`260,000` iterations and random salts) and uses signed `JWT` tokens with strict `APP_ENV=production` secret guards.
-- **Input Validation & Export Safety**: Enforces `5 MB` / `5,000`-row CSV caps, rejects malformed files/NUL bytes cleanly (`400`/`413`), and neutralizes spreadsheet formula prefixes on export.
-- **Database Migrations**: Alembic manages schema updates (`0001_initial_schema` -> `0002_analytics_summary`) reproducibly, including a `64 MB` SQLite journal size limit added after a 15-minute soak test.
-- **Automated Tests & Security Scanning**: Verified with `29` backend tests (`pytest` + `Hypothesis`), frontend `Vitest` and `Playwright` end-to-end browser tests, a `15`-minute `61,271`-request soak test (`0.0%` errors), and **OWASP ZAP** scans (`64 PASS / 0 FAIL` frontend, `119 PASS / 0 FAIL` backend OpenAPI).
-
-> **Important Note**: Automated tests and dynamic security scans reduce engineering risk, **but no scan or test suite guarantees complete security** against all possible threats or production misconfigurations.
-
----
-
-## 12. Learning Resources Inside This Repository
-
-| Document | Purpose |
-| :--- | :--- |
-| [`README_TECHNICAL.md`](README_TECHNICAL.md) | Full developer, API, benchmark, and Make command technical reference |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Deep dive into system boundaries, Hybrid `Policy D4`, concurrency, and database schema |
-| [`docs/CASE_STUDY.md`](docs/CASE_STUDY.md) | Engineering stories of the 8 real defects uncovered and fixed during QA & soak testing |
-| [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) | Complete AI accuracy tables, CSV speedup, analytics scaling (`100..50k` rows), and soak numbers |
-| [`docs/DEMO_STORYBOARD.md`](docs/DEMO_STORYBOARD.md) | 3-minute guided walkthrough script for live demos |
-| [`docs/FINAL_RELEASE_REPORT.md`](docs/FINAL_RELEASE_REPORT.md) | Overall `v1.0.0` validation scorecard across code, security, soak, and deployment gates |
-| [`docs/PRE_RELEASE_AUDIT.md`](docs/PRE_RELEASE_AUDIT.md) | Pre-publication secret scan, dependency audit, and GitHub release readiness check |
-
----
-
-## 13. Implemented Now vs. Future Improvements
-
-- **Completed & Verified Today**: Local Docker Compose stack (`Nginx` + `FastAPI` + `SQLite WAL`), unified live & CSV scoring, non-suppressive `Policy D4` hybrid scoring, RBAC + login rate limiting, `rule_trigger_counts` analytics optimization, `29` backend tests, `Playwright` end-to-end tests, OWASP ZAP scans, 15-minute soak test, and ULB real-world evaluation.
-- **Planned / Not Yet Implemented**:
-  - **PostgreSQL + PgBouncer** for multi-writer enterprise scale (local deployment currently uses SQLite WAL).
-  - **Shared Redis rate limiting** across multiple API worker replicas (current limiter runs inside each backend process).
-  - **Asynchronous background job queue** for CSV uploads larger than `5,000` rows.
-  - **Offline retraining on real institutional trade surveillance data** (current model parameters are calibrated on synthetic surveillance features).
-  - **Public cloud hosting deployment** (not yet provisioned; current stack runs locally via Docker Compose).
-
----
-
-## 14. License & Contributing
-
-- **License**: Released under the [MIT License](LICENSE).
-- **Contributing**:
-  1. Fork/clone the repository and run `make setup` to prepare your local environment.
-  2. Create a feature branch from `main`.
-  3. Keep changes well-tested and run `make lint` and `make test` before opening a pull request.
-  4. Never commit `.env` files, local `.db` files, or secrets.
+- **Issues & Bug Reports**: [GitHub Issues](https://github.com/Sai-shashank-2005/trade-investigation-platform/issues/new/choose)
+- **Security Disclosures**: See [`SECURITY.md`](SECURITY.md)
+- **Full Documentation Suite**:
+  - [`README_TECHNICAL.md`](README_TECHNICAL.md) · [`docs/BRAND_GUIDELINES.md`](docs/BRAND_GUIDELINES.md) · [`docs/DEVELOPMENT_GUIDE.md`](docs/DEVELOPMENT_GUIDE.md) · [`docs/CI_CD.md`](docs/CI_CD.md)
+  - [`docs/RELEASE_PROCESS.md`](docs/RELEASE_PROCESS.md) · [`docs/ROLE_BASED_ONBOARDING.md`](docs/ROLE_BASED_ONBOARDING.md) · [`docs/TEST_LAB.md`](docs/TEST_LAB.md) · [`docs/LIVE_SIMULATOR.md`](docs/LIVE_SIMULATOR.md)
+  - [`docs/MOBILE_ACCESS.md`](docs/MOBILE_ACCESS.md) · [`docs/README_ASSETS.md`](docs/README_ASSETS.md) · [`docs/UX_TEST_REPORT.md`](docs/UX_TEST_REPORT.md) · [`docs/V1.2.0_IMPLEMENTATION_REPORT.md`](docs/V1.2.0_IMPLEMENTATION_REPORT.md)

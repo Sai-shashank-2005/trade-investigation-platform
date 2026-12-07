@@ -58,6 +58,8 @@ def ingest_live_trade(
 )
 async def upload_transactions_csv(
     file: UploadFile = File(...),
+    is_simulated: bool = Query(default=False),
+    simulation_session_id: str | None = Query(default=None, max_length=64),
     actor: User = Depends(require_roles("analyst", "admin")),
     db: Session = Depends(get_db),
     service: AnalysisService = Depends(get_analysis_service),
@@ -86,7 +88,14 @@ async def upload_transactions_csv(
         chunks.append(chunk)
     raw_bytes = b"".join(chunks)
     try:
-        result = service.ingest_csv_batch(db, raw_bytes, filename=filename, actor=actor)
+        result = service.ingest_csv_batch(
+            db,
+            raw_bytes,
+            filename=filename,
+            actor=actor,
+            is_simulated=is_simulated,
+            simulation_session_id=simulation_session_id,
+        )
     except PayloadTooLargeError as exc:
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail=str(exc)
@@ -113,6 +122,8 @@ def list_transactions(
     source: str | None = Query(default=None),
     symbol: str | None = Query(default=None),
     search: str | None = Query(default=None, max_length=64),
+    include_simulated: bool = Query(default=False),
+    simulation_session_id: str | None = Query(default=None, max_length=64),
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
     _user: User = Depends(require_roles("viewer", "analyst", "admin")),
@@ -126,6 +137,8 @@ def list_transactions(
         source=source,
         symbol=symbol,
         search=search,
+        include_simulated=include_simulated,
+        simulation_session_id=simulation_session_id,
         limit=limit,
         offset=offset,
     )
@@ -139,6 +152,7 @@ def list_transactions(
 def export_transactions_csv(
     risk_level: str | None = Query(default=None),
     is_anomaly: bool | None = Query(default=None),
+    include_simulated: bool = Query(default=False),
     _user: User = Depends(require_roles("viewer", "analyst", "admin")),
     db: Session = Depends(get_db),
 ) -> StreamingResponse:
@@ -147,6 +161,7 @@ def export_transactions_csv(
         db,
         risk_level=risk_level,
         is_anomaly=is_anomaly,
+        include_simulated=include_simulated,
         limit=1000,
         offset=0,
     )

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -31,13 +32,15 @@ def _load_json_if_exists(path: Path) -> dict[str, Any]:
 
 def get_analytics_overview(db: Session) -> dict[str, Any]:
     """Compute operational surveillance overview KPIs using single-pass & summary tables."""
-    agg_rows = db.execute(
+    agg_rows: Sequence[Any] = db.execute(
         select(
             Transaction.risk_level,
             func.count(Transaction.id),
             func.coalesce(func.sum(case((Transaction.is_anomaly.is_(True), 1), else_=0)), 0),
             func.coalesce(func.sum(Transaction.hybrid_score), 0.0),
-        ).group_by(Transaction.risk_level)
+        )
+        .where(Transaction.is_simulated.is_(False))
+        .group_by(Transaction.risk_level)
     ).all()
 
     counts_by_level = {"LOW": 0, "MEDIUM": 0, "HIGH": 0, "CRITICAL": 0}
@@ -56,8 +59,11 @@ def get_analytics_overview(db: Session) -> dict[str, Any]:
 
     open_inv = int(
         db.scalar(
-            select(func.count(Investigation.id)).where(
-                Investigation.status.in_(["open", "in_review", "escalated"])
+            select(func.count(Investigation.id))
+            .join(Transaction, Investigation.transaction_id == Transaction.id)
+            .where(
+                Transaction.is_simulated.is_(False),
+                Investigation.status.in_(["open", "in_review", "escalated"]),
             )
         )
         or 0

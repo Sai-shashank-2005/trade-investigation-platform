@@ -31,9 +31,7 @@ def login(
     """Authenticate with username and password to receive a JWT access token."""
     settings = get_settings()
     if settings.login_rate_limit_enabled:
-        client_ip = extract_client_ip(
-            request, trust_proxy_headers=settings.trust_proxy_headers
-        )
+        client_ip = extract_client_ip(request, trust_proxy_headers=settings.trust_proxy_headers)
         retry_after = login_rate_limiter.check_and_record(
             client_ip=client_ip,
             username=payload.username,

@@ -17,13 +17,15 @@ VENV_DIR := $(BACKEND_DIR)/.venv
 PYTHON_BIN := $(VENV_DIR)/bin/python
 PYTEST_BIN := $(VENV_DIR)/bin/pytest
 RUFF_BIN := $(VENV_DIR)/bin/ruff
+MYPY_BIN := $(VENV_DIR)/bin/mypy
+PIP_AUDIT_BIN := $(VENV_DIR)/bin/pip-audit
 ALEMBIC_BIN := $(VENV_DIR)/bin/alembic
 UVICORN_BIN := $(VENV_DIR)/bin/uvicorn
 
 .PHONY: help check doctor setup install env \
 	up down restart status logs logs-backend logs-frontend health build \
 	dev dev-backend dev-frontend \
-	test test-backend test-frontend test-e2e lint \
+	test test-backend test-frontend test-e2e lint format format-check typecheck audit \
 	db-upgrade db-current db-history clean
 
 ##@ General
@@ -164,10 +166,30 @@ test-e2e: ## Run Playwright end-to-end tests against live frontend (:6680)
 
 test: test-backend test-frontend ## Run backend pytest and frontend build + Vitest suites
 
-lint: ## Run backend Ruff linter and frontend TypeScript strict check
+lint: ## Run backend Ruff/mypy and frontend Biome/TypeScript checks
 	@test -x "$(RUFF_BIN)" || { echo "Missing $(RUFF_BIN). Run 'make setup' first."; exit 1; }
-	@cd "$(BACKEND_DIR)" && .venv/bin/ruff check app tests alembic/versions/0002_analytics_summary.py
+	@cd "$(BACKEND_DIR)" && .venv/bin/ruff check app tests alembic/versions/0002_analytics_summary.py alembic/versions/0003_onboarding_and_sim.py
+	@if [ -x "$(MYPY_BIN)" ]; then cd "$(BACKEND_DIR)" && .venv/bin/mypy app; fi
+	@cd "$(FRONTEND_DIR)" && pnpm lint && pnpm typecheck
+
+typecheck: ## Run backend mypy and frontend TypeScript strict typecheck
+	@test -x "$(MYPY_BIN)" || { echo "Missing $(MYPY_BIN). Run 'make setup' first."; exit 1; }
+	@cd "$(BACKEND_DIR)" && .venv/bin/mypy app
 	@cd "$(FRONTEND_DIR)" && pnpm typecheck
+
+format: ## Auto-format backend Python (Ruff) and frontend TS/CSS (Biome)
+	@test -x "$(RUFF_BIN)" || { echo "Missing $(RUFF_BIN). Run 'make setup' first."; exit 1; }
+	@cd "$(BACKEND_DIR)" && .venv/bin/ruff format app tests alembic/versions/0002_analytics_summary.py alembic/versions/0003_onboarding_and_sim.py
+	@cd "$(FRONTEND_DIR)" && pnpm format
+
+format-check: ## Verify formatting across backend and frontend without modifying files
+	@test -x "$(RUFF_BIN)" || { echo "Missing $(RUFF_BIN). Run 'make setup' first."; exit 1; }
+	@cd "$(BACKEND_DIR)" && .venv/bin/ruff format --check app tests alembic/versions/0002_analytics_summary.py alembic/versions/0003_onboarding_and_sim.py
+	@cd "$(FRONTEND_DIR)" && pnpm format:check
+
+audit: ## Run dependency vulnerability audits (pip-audit + pnpm audit)
+	@if [ -x "$(PIP_AUDIT_BIN)" ]; then cd "$(BACKEND_DIR)" && .venv/bin/pip-audit --skip-editable; else echo "OPTIONAL: pip-audit not installed (run 'make install')."; fi
+	@cd "$(FRONTEND_DIR)" && pnpm audit --audit-level=low
 
 ##@ Database
 db-current: ## Show current Alembic migration head for local dev database

@@ -32,15 +32,18 @@ def test_alembic_upgrade_downgrade_roundtrip(
         "investigations",
         "audit_logs",
         "rule_trigger_counts",
+        "user_onboarding_states",
     }.issubset(tables)
     tx_indexes = {idx["name"] for idx in insp.get_indexes("transactions")}
     assert "ix_transactions_analytics_cover" in tx_indexes
+    assert "ix_transactions_analytics_prod_cover" in tx_indexes
 
     command.downgrade(cfg, "base")
     tables_after_down = set(inspect(engine).get_table_names())
     assert "transactions" not in tables_after_down
     assert "investigations" not in tables_after_down
     assert "rule_trigger_counts" not in tables_after_down
+    assert "user_onboarding_states" not in tables_after_down
 
     command.upgrade(cfg, "head")
     tables_after_reup = set(inspect(engine).get_table_names())
@@ -50,6 +53,7 @@ def test_alembic_upgrade_downgrade_roundtrip(
         "investigations",
         "audit_logs",
         "rule_trigger_counts",
+        "user_onboarding_states",
     }.issubset(tables_after_reup)
 
     engine.dispose()
@@ -95,9 +99,7 @@ def test_alembic_0002_backfills_existing_rule_trigger_counts(
     command.upgrade(cfg, "head")
     with engine.connect() as conn:
         rows = dict(
-            conn.execute(
-                text("SELECT rule_code, trigger_count FROM rule_trigger_counts")
-            ).all()
+            conn.execute(text("SELECT rule_code, trigger_count FROM rule_trigger_counts")).all()
         )
     assert rows == {"RULE_WASH_TRADE": 1, "RULE_SPOOFING_OTT": 1}
     engine.dispose()

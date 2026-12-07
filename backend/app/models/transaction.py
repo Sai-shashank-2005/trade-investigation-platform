@@ -22,6 +22,13 @@ class Transaction(Base):
             "is_anomaly",
             "hybrid_score",
         ),
+        Index(
+            "ix_transactions_analytics_prod_cover",
+            "is_simulated",
+            "risk_level",
+            "is_anomaly",
+            "hybrid_score",
+        ),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -57,6 +64,9 @@ class Transaction(Base):
     features_json: Mapped[dict[str, float]] = mapped_column(JSON, nullable=False)
 
     source: Mapped[str] = mapped_column(String(16), index=True, nullable=False, default="live")
+    is_simulated: Mapped[bool] = mapped_column(Boolean, index=True, nullable=False, default=False)
+    simulation_session_id: Mapped[str | None] = mapped_column(String(64), index=True, nullable=True)
+    simulation_scenario: Mapped[str | None] = mapped_column(String(32), nullable=True)
     ingested_by_id: Mapped[int | None] = mapped_column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )

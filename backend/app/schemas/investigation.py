@@ -43,5 +43,6 @@ class InvestigationResponse(BaseModel):
     notes: str
     assigned_to_id: int | None
     created_by_id: int | None
+    is_simulated: bool = False
     created_at: datetime
     updated_at: datetime
