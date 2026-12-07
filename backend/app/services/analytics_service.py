@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -31,7 +32,7 @@ def _load_json_if_exists(path: Path) -> dict[str, Any]:
 
 def get_analytics_overview(db: Session) -> dict[str, Any]:
     """Compute operational surveillance overview KPIs using single-pass & summary tables."""
-    agg_rows = db.execute(
+    agg_rows: Sequence[Any] = db.execute(
         select(
             Transaction.risk_level,
             func.count(Transaction.id),
